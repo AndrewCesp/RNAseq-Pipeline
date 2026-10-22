@@ -33,7 +33,7 @@ flowchart TD
     D["Read Preprocessing<br/>fastp"]
     E["Read Quality Control<br/>FastQC"]
 
-    subgraph GTEX["GTEx RNA-seq V11 — Apptainer Environment"]
+    subgraph GTEX["GTEx"]
         direction TB
         F["STAR<br/>Splice-Aware Alignment"]
         G["Genome-Aligned BAM"]
@@ -57,7 +57,7 @@ flowchart TD
     Q["Downstream Analysis<br/>Filtering / Normalization / PCA / DE"]
 
     A --> D
-    B -.-> D
+    B --> D
     C --> F
     D --> E
     D --> F
@@ -67,24 +67,35 @@ flowchart TD
     M --> N
     K --> O
 
-    E -.-> P
-    I -.-> P
-    J -.-> P
-    L -.-> P
+    E --> P
+    I --> P
+    J --> P
+    L --> P
 
     N --> Q
     O --> Q
-    B -.-> Q
+    B --> Q
 
-    classDef input fill:#e8f1ff,stroke:#4472c4,color:#172b4d
-    classDef process fill:#e9f5ed,stroke:#41865a,color:#173c25
-    classDef output fill:#fff1d9,stroke:#c78a29,color:#533b15
-    classDef qc fill:#f1eaff,stroke:#8060ba,color:#39265c
+    %% Node color definitions
+    classDef input fill:#DCEBFA,stroke:#326CA8,stroke-width:2px,color:#163B66
+    classDef process fill:#DDF3E4,stroke:#318455,stroke-width:2px,color:#185232
+    classDef output fill:#FFF0CF,stroke:#C28A28,stroke-width:2px,color:#62420D
+    classDef qc fill:#EDE1FA,stroke:#8657B5,stroke-width:2px,color:#482474
+    classDef multiqc fill:#FADCCF,stroke:#CC704B,stroke-width:2px,color:#77381E
+    classDef downstream fill:#D8F3F3,stroke:#268C90,stroke-width:3px,color:#15565A
 
+    %% Apply colors
     class A,B,C input
     class D,F,I,K,M process
-    class G,H,N,O,Q output
-    class E,J,L,P qc
+    class G,H,N,O output
+    class E,J,L qc
+    class P multiqc
+    class Q downstream
 
+    %% GTEx container styling
     style GTEX fill:#D6EAF8,stroke:#2471A3,stroke-width:3px,color:#154360
+
+    %% Consistent solid arrows
+    linkStyle default stroke:#64748B,stroke-width:2px
+
 
