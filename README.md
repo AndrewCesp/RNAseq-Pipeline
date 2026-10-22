@@ -33,7 +33,7 @@ flowchart TD
     D["Read Preprocessing<br/>fastp"]
     E["Read Quality Control<br/>FastQC"]
 
-    subgraph GTEX["GTEx"]
+    subgraph GTEX["GTEx RNA-seq V11 Environment"]
         direction TB
         F["STAR<br/>Splice-Aware Alignment"]
         G["Genome-Aligned BAM"]
