@@ -86,5 +86,5 @@ flowchart TD
     class G,H,N,O,Q output
     class E,J,L,P qc
 
-    style GTEX fill:#f5f7fa,stroke:#66788a,stroke-width:2px
+    style GTEX fill:#D6EAF8,stroke:#2471A3,stroke-width:3px,color:#154360
 
