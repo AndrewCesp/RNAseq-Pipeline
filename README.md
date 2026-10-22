@@ -1,10 +1,10 @@
 # RNAseq-Pipeline
 A reusable, and well-documented bioinformatic workflow for processing and analyzing bulk RNA-seq data.
 
-# Overview
+## Overview
 A reproducible workflow for processing and analyzing bulk RNA-seq data, integrating established bioinformatics tools and RSEM-based gene expression quantification following the GTEx Consortium's RNA-seq pipeline.      
 
-# Pipeline Features
+## Pipeline Features
 
 Read Preprocessing: Adapter trimming, quality filtering, and preprocessing of paired-end FASTQ sequencing reads using fastp.
 
@@ -22,3 +22,27 @@ Downstream Analysis: Gene expression filtering, normalization, and differential 
 
 Reproducible Computing: Containerized software environments, Conda-based software environments, and Bash/Slurm workflows designed to be executed on a Linux-based high-performance computing (HPC) systems.
 
+## Workflow Overview
+
+```mermaid
+flowchart TD
+    A[Paired-end FASTQ files] --> B[Read preprocessing<br/>fastp]
+    B --> C[Initial QC<br/>FastQC / MultiQC]
+
+    C --> D1[Genome alignment<br/>STAR]
+    C --> D2[Genome alignment<br/>HISAT2]
+    C --> D3[GTEx RNA-seq workflow<br/>Singularity container]
+
+    D1 --> E1[Gene quantification<br/>featureCounts]
+    D2 --> E1
+    D3 --> E2[RSEM quantification<br/>gene and transcript expression]
+
+    D1 --> F[Alignment and RNA-seq QC<br/>samtools / RSeQC / RNA-SeQC]
+    D2 --> F
+    D3 --> F
+
+    E1 --> G[Expression matrices<br/>counts]
+    E2 --> G2[Expression matrices<br/>counts / expected counts / TPM]
+
+    G --> H[Downstream analysis<br/>filtering / normalization / DE analysis / PCA]
+    G2 --> H
