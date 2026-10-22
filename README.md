@@ -26,23 +26,65 @@ Reproducible Computing: Containerized software environments, Conda-based softwar
 
 ```mermaid
 flowchart TD
-    A[Paired-end FASTQ files] --> B[Read preprocessing<br/>fastp]
-    B --> C[Initial QC<br/>FastQC / MultiQC]
+    A["Paired-End FASTQ Files"]
+    B["Sample / Batch Metadata"]
+    C["Reference Genome + Annotation<br/>(FASTA / GTF)"]
 
-    C --> D1[Genome alignment<br/>STAR]
-    C --> D2[Genome alignment<br/>HISAT2]
-    C --> D3[GTEx RNA-seq workflow<br/>Singularity container]
+    D["Read Preprocessing<br/>fastp"]
+    E["Read Quality Control<br/>FastQC"]
 
-    D1 --> E1[Gene quantification<br/>featureCounts]
-    D2 --> E1
-    D3 --> E2[RSEM quantification<br/>gene and transcript expression]
+    subgraph GTEX["GTEx RNA-seq V11 — Apptainer Environment"]
+        direction TB
+        F["STAR<br/>Splice-Aware Alignment"]
+        G["Genome-Aligned BAM"]
+        H["Transcriptome-Aligned BAM"]
+        I["Picard<br/>MarkDuplicates"]
+        J["RNA-SeQC<br/>Alignment QC + Gene Expression"]
+        K["RSEM<br/>Gene + Transcript Quantification"]
 
-    D1 --> F[Alignment and RNA-seq QC<br/>samtools / RSeQC / RNA-SeQC]
-    D2 --> F
-    D3 --> F
+        F --> G
+        F --> H
+        G --> I
+        I --> J
+        H --> K
+    end
 
-    E1 --> G[Expression matrices<br/>counts]
-    E2 --> G2[Expression matrices<br/>counts / expected counts / TPM]
+    L["RSeQC<br/>Strandedness + RNA-seq QC"]
+    M["featureCounts<br/>Gene-Level Quantification"]
+    N["Gene Count Matrix"]
+    O["RSEM Expression Matrices<br/>Expected Counts / TPM"]
+    P["MultiQC<br/>QC Report Aggregation"]
+    Q["Downstream Analysis<br/>Filtering / Normalization / PCA / DE"]
 
-    G --> H[Downstream analysis<br/>filtering / normalization / DE analysis / PCA]
-    G2 --> H
+    A --> D
+    B -.-> D
+    C --> F
+    D --> E
+    D --> F
+
+    G --> L
+    G --> M
+    M --> N
+    K --> O
+
+    E -.-> P
+    I -.-> P
+    J -.-> P
+    L -.-> P
+
+    N --> Q
+    O --> Q
+    B -.-> Q
+
+    classDef input fill:#e8f1ff,stroke:#4472c4,color:#172b4d
+    classDef process fill:#e9f5ed,stroke:#41865a,color:#173c25
+    classDef output fill:#fff1d9,stroke:#c78a29,color:#533b15
+    classDef qc fill:#f1eaff,stroke:#8060ba,color:#39265c
+
+    class A,B,C input
+    class D,F,I,K,M process
+    class G,H,N,O,Q output
+    class E,J,L,P qc
+
+    style GTEX fill:#f5f7fa,stroke:#66788a,stroke-width:2px
+
