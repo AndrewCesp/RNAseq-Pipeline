@@ -165,4 +165,125 @@ The pipeline is designed for Linux-based high-performance computing (HPC) enviro
 | Programming Language | Python | 3.11.15 | Data processing and computational scripting |
 | Statistical Computing | R | 4.5.3 | Statistical analysis and data visualization |
 
-Software versions are documented separately for the Conda environment and GTEx container to distinguish their respective dependencies and support computational reproducibility.
+## Reference Genome & Annotation
+
+RNA-seq alignment and gene expression quantification require a reference genome assembly, transcript annotation, and tool-specific reference indexes.
+
+This workflow uses the human GRCh38 reference genome assembly and GENCODE gene annotations. Reference indexes are prepared for individual alignment and quantification tools to ensure compatibility with their respective programs.
+
+### Reference Data
+
+Alignment and quantification require compatible genome assemblies, gene annotations, and prebuilt reference indexes.
+
+| Input | Format | Purpose |
+|---|---|---|
+| Reference Genome | FASTA (`.fa` / `.fasta`) | Reference sequences for genome alignment |
+| Gene Annotation | GTF (`.gtf`) | Gene and transcript coordinates and feature definitions |
+| STAR Genome Index | Index directory | Splice-aware alignment using STAR |
+| RSEM Reference | RSEM reference prefix and associated files | Transcript abundance estimation |
+
+Reference genome versions and annotation releases should be consistent across the selected computational workflow. Additional reference preparation details are provided in the **Reference Genome & Annotation** section.
+
+### Reference Compatibility
+
+Differences in annotation releases, transcript definitions, or reference sequences can affect read assignment and expression estimates.
+
+The reference configuration used for each workflow is specified independently to differentiate custom reference builds from those needed for the GTEx Consortium pipeline.
+
+Software versions are documented separately for the Conda environment and GTEx container to distinguish their respective dependencies and to support reproducibility.
+
+## Installation & Environment Setup
+
+The RNA-seq pipeline is designed to be executed on Linux-based systems, including high-performance computing (HPC) clusters managed by Slurm.
+
+Software dependencies are managed using Conda environments and containerized applications through Apptainer.
+
+### Prerequisites
+
+The following components are required depending on the selected workflow:
+
+- Conda or a compatible environment manager
+- Apptainer for containerized GTEx pipeline execution
+- Slurm workload manager for HPC job scheduling
+- Reference genome, gene annotation, and compatible alignment/quantification indexes
+
+### Repository Setup
+
+Clone repository and navigate to the project directory:
+
+```bash
+git clone https://github.com/andrewcesp/RNAseq-Pipeline.git
+cd RNAseq-Pipeline
+```
+
+### Software Environment Configuration
+
+Software dependencies are managed using Conda to maintain consistent package versions across workflows. The RNA-seq environment includes tools for sequencing quality control, read alignment, gene expression quantification, and downstream analysis.
+
+**Create the Conda environment:**
+
+```bash
+conda env create -f environments/rnaseq.yml
+```
+
+The environment specification (`environments/rnaseq.yml`) outlines the required software packages, versions, and installation channels to support reproduciblity.
+
+### GTEx Container Setup
+
+The GTEx Consortium RNA-seq pipeline (V11) is distributed as a Docker container by the Broad Institute. For execution on Linux-based high-performance computing (HPC) systems, the Docker image can be converted into Singularity Image Format (SIF) and executed using Apptainer.
+
+**Download and build the GTEx V11 container image:**
+
+```bash
+apptainer pull gtex_rnaseq_V11.sif docker://broadinstitute/gtex_rnaseq:V11
+```
+
+**Source:** [GTEx Consortium RNA-seq Pipeline](https://github.com/broadinstitute/gtex-pipeline/tree/master/rnaseq)
+
+### Reference Preparation
+
+Prior to executing the pipeline, users must obtain the appropriate reference genome and annotation files and prepare compatible indexes for their selected alignment and quantification tools.
+
+## Input Data & Metadata
+
+The RNA-seq pipeline requires paired-end sequencing reads, sample-level metadata, and reference genome files for read alignment and gene expression quantification. Input files must follow outlined naming format to support automated sample identification, batch processing, and downstream analysis.
+
+### Sequencing Data
+
+The pipeline accepts paired-end RNA-seq reads in compressed FASTQ format (`.fastq.gz`). Each biological sample must contain corresponding forward (R1) and reverse (R2) sequencing reads.
+
+**Example FASTQ input directory:**
+
+```text
+data/
+└── fastq/
+    ├── Sample01_R1.fastq.gz
+    ├── Sample01_R2.fastq.gz
+```
+### Sample Metadata
+
+Sample metadata provide the experimental and technical information required to organize sequencing data, configure alignment and quantification parameters, and support downstream statistical analysis.
+
+**Example metadata table:**
+
+| sample_id | batch | strandedness | condition | covariate |
+|---|---|---|---|---|
+| Sample01 | Batch1 | unstranded | Control | GroupA |
+| Sample02 | Batch1 | reverse | Disease | GroupB |
+| Sample03 | Batch2 | forward | Control | GroupA |
+
+**Metadata fields:**
+
+- **sample_id:** Unique identifier associated with each biological sample.
+- **batch:** Sequencing or library preparation batch identifier.
+- **strandedness:** Library orientation used to configure strand-specific quantification settings.
+- **condition:** Experimental group or biological condition.
+- **covariate:** Additional biological or technical variable, such as sex, age, tissue type, or other factors relevant to downstream statistical analysis.
+
+Additional covariates can be represented as separate columns depending on the experimental design.
+
+### Library Preparation & Strandedness
+
+Library preparation protocols influence the orientation of sequencing reads relative to the original RNA transcripts. Correctly identifying library strandedness is important for accurate gene expression quantification.
+
+The pipeline supports unstranded, forward-stranded, and reverse-stranded library configurations. Library orientation can be evaluated using RSeQC `infer_experiment.py` and incorporated into the configuration of quantification tools that require a strand perameter.
