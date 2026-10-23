@@ -10,20 +10,20 @@ Read Preprocessing: Adapter trimming, quality filtering, and preprocessing of pa
 
 GTEx Consortium Pipeline Integration: Implementation of the GTEx RNA-seq V11 container image through Singularity/Apptainer, providing a standardized computational environment for RNA-seq alignment, quantification, and quality control.
 
-Sequence Alignment: Reference genome alignment using STAR and HISAT2, with Bowtie2-supported alignment for RSEM-based transcript quantification.
+Sequence Alignment: Reference genome alignment using STAR and HISAT2.
 
-Gene and Transcript Quantification: Gene-level read counting using featureCounts and estimation of gene- and transcript-level expression using RSEM, including raw counts, expected counts, and TPM.
+Gene and Transcript Quantification: Gene-level read counting using featureCounts and estimation of gene- and transcript-level expression using RSEM.
 
-Quality Control: Assessment of sequencing quality, mapping statistics, library strandedness, and RNA-seq-specific metrics using FastQC, RSeQC, samtools, RNA-SeQC, and MultiQC.
+Quality Control: Assessment of sequencing quality, mapping summaries, library strandedness, and other RNA-seq metrics using FastQC, RSeQC, samtools, RNA-SeQC, and MultiQC.
 
-Expression Matrix Generation: Consolidation of individual sample quantification outputs into gene expression matrices for downstream computational analysis using DEseq2.
+Expression Matrix Generation: Consolidation of individual sample quantification outputs into gene expression matrices for downstream analysis.
 
-Downstream Analysis: Gene expression filtering, normalization, and differential expression analysis using R and Bioconductor packages.
+Downstream Analysis: Gene expression filtering, normalization, and differential expression analysis using R, Python, and Bioconductor packages.
 
-Reproducible Computing: Containerized software environments, Conda-based software environments, and Bash/Slurm workflows designed to be executed on a Linux-based high-performance computing (HPC) systems.
+Reproducibility: Containerized software environments, Conda-based software environments, and Bash/Slurm workflows designed to be executed on a Linux-based high-performance computing (HPC) systems.
 
 ## Workflow Overview
-This RNA-seq pipeline is organized to beginning with paired-end FASTQ sequencing data which then progresses through read preprocessing, reference genome alignment, quality assessment, and gene expression quantification. The workflow incorporates the GTEx Consortium RNA-seq pipeline (V11), executed using Apptainer, alongside other additional bioinformatics tools for alternative gene quantification strategies for downstream analysis.
+This RNA-seq pipeline is organized to begin with paired-end FASTQ sequencing data which then progresses through read preprocessing, reference genome alignment, quality assessment, and gene expression quantification. The workflow outlined below incorporates the GTEx Consortium RNA-seq pipeline (V11), executed using Apptainer, alongside other additional bioinformatics tools for alternative gene quantification strategies.
 
 ```mermaid 
 flowchart TD
