@@ -78,3 +78,7 @@ results/
 │   └── multiqc/
 └── downstream/
 ```
+
+---
+
+[← Back to README](../README.md)
