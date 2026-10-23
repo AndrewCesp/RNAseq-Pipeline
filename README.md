@@ -116,5 +116,22 @@ The pipeline follows a modular workflow, progressing from raw paired-end sequenc
 
 ## Acknowledgments & References
 
+This repository documents computational RNA-seq workflows developed in an academic research setting, incorporating methodologies adapted from the **GTEx Consortium RNA-seq pipeline** that is maintained by the Broad Institute.
+
+The workflows integrates established open-source bioinformatics tools for sequencing read preprocessing, alignment, expression quantification, and quality assessment. Credit for the underlying software and methodologies belongs to their respective developers and contributors.
+
+### Key References
+
+- **GTEx Consortium:** [GTEx RNA-seq Pipeline — Broad Institute](https://github.com/broadinstitute/gtex-pipeline/tree/master/rnaseq)
+- **STAR:** [Dobin et al. (2013). STAR: ultrafast universal RNA-seq aligner.](https://doi.org/10.1093/bioinformatics/bts635)
+- **RSEM:** [Li & Dewey (2011). RSEM: accurate transcript quantification from RNA-Seq data.](https://doi.org/10.1186/1471-2105-12-323)
+- **featureCounts:** [Liao et al. (2014). featureCounts: an efficient general purpose program for assigning sequence reads to genomic features.](https://doi.org/10.1093/bioinformatics/btt656)
+- **GENCODE:** [GENCODE Human Genome Annotation](https://www.gencodegenes.org/human/)
+
+<!-- TODO: Add appropriate acknowledgment of the research laboratory, PI, and collaborators following approval. -->
+
 ## License
 
+This repository currently does not have an open-source license.
+
+<!-- TODO: Confirm code ownership and licensing permissions before public release. -->
