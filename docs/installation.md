@@ -2,7 +2,7 @@
 
 Designed to be executed on Linux-based systems, including high-performance computing (HPC) clusters managed by Slurm.
 
-Software dependencies are managed using Conda environments and containerized applications through Apptainer.
+Software dependencies are managed using Conda environments and containerized applications through Apptainer. For a comprehensive list of required bioinformatics tools, software versions, and computational environments, refer to the [Software & Dependencies](software-dependencies.md) documentation.
 
 ### Prerequisites
 
