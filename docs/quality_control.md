@@ -2,7 +2,7 @@
 
 QC is performed at multiple stages of the RNA-seq workflow to assess sequencing read quality, alignment rate, and library strandedness. These assessments may helps identify library preparation flaws, and potential sample outliers that may influence gene expression quantification and other potential downstream analysis.
 
-## 1. Sequencing Read Quality
+## Sequencing Read Quality
 
 The quality of raw and processed paired-end FASTQ files are evaluated using **FastQC** and **fastp**.
 
@@ -16,7 +16,7 @@ Key quality metrics include:
 
 Quality-control reports generated during preprocessing are reviewed to evaluate read quality and the effectiveness of filtering procedures.
 
-## 2. Alignment Quality
+## Alignment Quality
 
 Following reference genome alignment, mapping statistics are evaluated using STAR, SAMtools, Picard, and RNA-SeQC. STAR alignment summary files (`Log.final.out`) provides a mapping summary, while SAMtools and Picard can provide alignment metrics and duplicate summaries.
 
@@ -30,7 +30,7 @@ Following reference genome alignment, mapping statistics are evaluated using STA
 | Mismatch Rate | Frequency of mismatches between aligned reads and the reference |
 | Duplicate Reads | Reads or fragments identified as potential sequencing or PCR duplicates |
 
-## 3. Library Strandedness Assessment
+## Library Strandedness Assessment
 
 Library strandedness is evaluated using **RSeQC** `infer_experiment.py` to confirm the orientation of aligned reads relative to annotated gene models.
 
@@ -40,7 +40,7 @@ The analysis considers among:
 - **Forward-stranded libraries:** Read orientation follows a forward-stranded library.
 - **Reverse-stranded libraries:** Read orientation follows a reverse-stranded library.
 
-## 4. RNA-seq-Specific Quality Assessment
+## RNA-seq-Specific Quality Assessment
 
 Additional RNA-seq-specific quality metrics can be evaluated using **RSeQC**, **RNA-SeQC**, and **Picard**.
 
@@ -51,13 +51,13 @@ These assessments include:
 - Duplicate read metrics.
 - RNA-seq alignment and expression quality.
 
-## 5. MultiQC Report Aggregation
+## MultiQC Report Aggregation
 
 **MultiQC** is used to aggregate supported quality-control reports generated throughout the pipeline into a consolidated summary.
 
 The consolidated MultiQC report provides a visual comparison of quality-control metrics across biological samples.
 
-## 6. Sample-Level Quality Assessment
+## Sample-Level Quality Assessment
 
 Following gene expression quantification, exploratory data analyses are performed to evaluate sample relationships and identify potential outliers.
 
