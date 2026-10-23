@@ -76,7 +76,7 @@ if [[ -z "$SAMPLE" || -z "$MODE" || -z "$OUTDIR" ]]; then
     exit 1
 fi
 if [[ ! "$SAMPLE" =~ ^[A-Za-z0-9][A-Za-z0-9._-]*$ ]]; then
-    echo "ERROR: Invalid sample ID: $SAMPLE" >&2
+    echo "ERROR: Invalid sample ID syntax: $SAMPLE" >&2
     exit 1
 fi
 if [[ "$MODE" != "before" && "$MODE" != "after" && "$MODE" != "both" ]]; then
@@ -126,3 +126,11 @@ run_fastqc() {
         "$r1" "$r2"
     echo "[$(date '+%Y-%m-%d %H:%M:%S')] Completed FastQC ${stage}: ${SAMPLE}"
 }
+
+if [[ "$MODE" == "before" || "$MODE" == "both" ]]; then
+    run_fastqc "before" "$RAW_R1" "$RAW_R2"
+fi
+
+if [[ "$MODE" == "after" || "$MODE" == "both" ]]; then
+    run_fastqc "after" "$TRIM_R1" "$TRIM_R2"
+fi
