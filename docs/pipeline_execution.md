@@ -1,6 +1,6 @@
 ## Pipeline Execution
 
-The RNA-seq pipeline consists of modular computational stages for processing raw sequencing reads, perform alignment, assessing sequencing quality, and quantifying gene expression. Individual stages can be executed independently or integrated into a complete workflow, depending on the experimental design and quantification strategy.
+The RNA-seq pipeline consists of modular stages for processing raw sequencing reads, perform alignment, assessing sequencing quality, and quantifying gene expression. Individual stages can be executed independently or be integrated into a complete workflow, which might depend on the experimental design.
 
 ### 1. Read Preprocessing
 
@@ -8,23 +8,23 @@ Raw paired-end FASTQ files are processed using **fastp** to remove sequencing ad
 
 ### 2. Library Preparation & Strandedness
 
-Library preparation protocols influence the orientation of sequencing reads relative to the original RNA transcripts. Correctly identifying library strandedness is essential for accurate gene expression quantification.
+Library preparation protocols influence the orientation of sequencing reads relative to the original RNA transcripts. Correctly identifying library strandedness is critical for accurate gene expression quantification.
 
-The pipeline supports unstranded, forward-stranded, and reverse-stranded library configurations. Library orientation can be evaluated using RSeQC `infer_experiment.py` and incorporated into the configuration of quantification tools that require strand specific parameters.
+The pipeline supports unstranded, forward-stranded, and reverse-stranded library configurations. Library orientation can be evaluated using RSeQC `infer_experiment.py` and incorporated into the configuration of tools used that require strand specific parameters.
 
 ### 3. Reference Genome Alignment
 
-Processed sequencing reads are aligned to a reference genome using the splice-aware aligner STAR. Alignment is performed using a prebuilt genome index and compatible gene annotations, following alignment parameters adapted from the GTEx Consortium RNA-seq pipeline.
+Processed sequencing reads are aligned to a reference genome using the splice-aware aligner STAR. Alignment is performed using a prebuilt genome index and compatible gene annotations, following the alignment parameters adapted from the GTEx Consortium RNA-seq pipeline.
 
 STAR produces genome-aligned BAM files for gene-level quantification and quality assessment. Transcriptome-aligned BAM files are also generated for RSEM-based expression estimation.
 
 ### 4. Alignment & RNA-seq Quality Control
 
-Sequencing and alignment quality is evaluated using established RNA-seq quality assessment tools.
+Sequencing and alignment quality is evaluated using RNA-seq quality assessment tools described below.
 
 - **FastQC:** Evaluates sequencing read quality.
 - **SAMtools:** Provides alignment statistics and BAM file processing.
-- **RSeQC:** Evaluates library strandedness and RNA-seq-specific alignment characteristics.
+- **RSeQC:** Evaluates library strandedness and RNA-seq-specific alignment trends.
 - **RNA-SeQC:** Generates RNA-seq quality metrics and gene-level expression estimates.
 - **Picard:** Performs duplicate marking and alignment quality assessment.
 - **MultiQC:** Aggregates supported quality-control reports into a consolidated summary.
@@ -35,7 +35,7 @@ Gene expression is quantified using alternative computational approaches dependi
 
 **featureCounts**
 
-Gene-level read counting is performed using featureCounts, which assigns genome-aligned sequencing reads or fragments to annotated genes. Counting parameters are configured according to the library preparation protocol and experimental design.
+Gene-level read counting is performed using featureCounts, which assigns genome-aligned sequencing reads or fragments to annotated genes. Counting parameters are configured according to the library preparation protocol.
 
 **RSEM**
 
@@ -45,9 +45,9 @@ RSEM generates individual sample gene- and transcript-level expression estimates
 
 ### 6. Expression Matrix Generation
 
-Individual sample quantification outputs are consolidated into multi-sample expression matrices, with genes or transcripts represented as rows and biological samples as columns.
+Individual sample quantification outputs are consolidated into a multiple sample expression matrices, with genes or transcripts represented as rows and biological samples as columns.
 
-Depending on the selected quantification strategy, the workflow generates gene count matrices or RSEM-derived expression matrices containing expected counts, TPM, and FPKM estimates.
+Depending on the selected quantification strategy, the workflow generates gene count matrices and/or RSEM derived expression matrices containing expected counts, TPM, and FPKM estimates.
 
 ### 7. Downstream Analysis
 
