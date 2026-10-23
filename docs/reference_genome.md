@@ -24,3 +24,7 @@ Differences in annotation releases, transcript definitions, or reference sequenc
 The reference configuration used for each workflow is specified independently to differentiate custom reference builds from those needed for the GTEx Consortium pipeline.
 
 Software versions are documented separately for the Conda environment and GTEx container to distinguish their respective dependencies and to support reproducibility.
+
+---
+
+[← Back to README](../README.md)
