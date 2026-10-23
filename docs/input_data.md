@@ -1,10 +1,10 @@
 ## Input Data & Metadata
 
-The RNA-seq pipeline requires paired-end sequencing reads, sample-level metadata, and reference genome files for read alignment and gene expression quantification. Input files should follow consistent naming conventions to support automated sample identification, batch processing, and downstream analysis.
+The RNA-seq pipeline requires paired-end sequencing reads, sample-level metadata, and reference genome files for read alignment and gene expression quantification. Input files should follow consistent naming formatting to support automated sample identification, and batch processing.
 
 ### Sequencing Data
 
-The pipeline accepts paired-end RNA-seq reads in compressed FASTQ format (`.fastq.gz`). Each biological sample must contain corresponding R1 and R2 sequencing reads.
+The pipeline accepts paired-end RNA-seq reads in compressed FASTQ format (`.fastq.gz`). Each sample must contain corresponding R1 and R2 sequencing reads.
 
 **Example FASTQ input directory:**
 
@@ -21,7 +21,7 @@ data/
 
 ### Sample Metadata
 
-Sample metadata provide the experimental and technical information required to organize sequencing data, configure alignment and quantification parameters, and support downstream statistical analysis.
+Sample metadata provides the experimental and technical information required to organize sequencing data, configure alignment, and support downstream statistical analysis.
 
 **Example metadata table:**
 
@@ -43,27 +43,23 @@ Additional covariates can be represented as separate columns depending on the ex
 
 ---
 
-## Reference Genome & Annotation
+### Reference Genome & Annotation
 
-RNA-seq alignment and gene expression quantification require a reference genome assembly, gene and transcript annotations, and tool-specific reference indexes.
+The RNA-seq pipeline requires a reference genome assembly, corresponding gene and transcript annotations, and prebuilt indexes for alignment and expression quantification.
 
-The custom workflows use the human GRCh38 reference genome assembly and GENCODE v48 gene annotations. Reference indexes are prepared for individual alignment and quantification tools to ensure compatibility with their respective requirements.
+The workflow uses the **human GRCh38 reference genome assembly** and **GENCODE v48 gene annotations**. Users must ensure that all reference files and indexes are compatible with the selected alignment and quantification tools.
 
-### Reference Data
+**Required reference inputs:**
 
 | Input | Format | Purpose |
 |---|---|---|
-| Reference Genome | FASTA (`.fa` / `.fasta`) | Reference sequences for genome alignment |
-| Gene Annotation | GTF (`.gtf`) | Gene and transcript coordinates and feature definitions |
-| STAR Genome Index | Index directory | Splice-aware alignment using STAR |
-| RSEM Reference | RSEM reference prefix and associated files | Gene- and transcript-level expression estimation |
+| Reference Genome | FASTA (`.fa` / `.fasta`) | Genomic reference sequences used for read alignment |
+| Gene Annotation | GTF (`.gtf`) | Gene and transcript coordinates used for alignment and quantification |
+| STAR Genome Index | Index directory | Prebuilt genome index for STAR alignment |
+| RSEM Reference | Reference prefix and associated files | Prepared transcript reference for RSEM quantification |
 
-### Reference Compatibility
+Reference genomes and annotations must be obtained prior to execution, while tool-specific indexes can be generated from these files or reused from an existing compatible reference build.
 
-Reference genome assemblies, gene annotations, and quantification indexes must remain compatible throughout the analysis. Differences in annotation releases, transcript definitions, or reference sequences can affect read alignment, feature assignment, and expression estimates.
-
-Reference configurations are documented independently for custom alignment and quantification workflows and GTEx Consortium-based workflows to distinguish differences in genome assemblies, annotation releases, and index preparation methods.
-
----
+For detailed information on reference compatibility, STAR genome index generation, and RSEM reference preparation, refer to the [Reference Genome & Annotation](reference-genome.md) documentation.
 
 [← Back to README](../README.md)
