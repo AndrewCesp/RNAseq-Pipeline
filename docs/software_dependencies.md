@@ -42,7 +42,7 @@ The GTEx Consortium RNA-seq V11 container provides a standardized environment fo
 
 The pipeline is designed for Linux-based high-performance computing (HPC) environments, incorporating containerized software execution, Conda-managed environments, and Slurm workload scheduling.
 
-| Component | Software | Version | Purpose |
+| Category | Software | Version | Purpose |
 |---|---|---|---|
 | Container Runtime | Apptainer | 1.5.3 | Execution of containerized bioinformatics workflows |
 | Environment Management | Conda | 26.3.2 | Management of software dependencies and computational environments |
