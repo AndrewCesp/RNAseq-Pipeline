@@ -62,3 +62,7 @@ Analytical procedures include:
 - Visualization of expression patterns and statistical results.
 
 Sample metadata, including experimental condition, sequencing batch, and relevant biological covariates, are incorporated into statistical models as appropriate for the study design.
+
+---
+
+[← Back to README](../README.md)
