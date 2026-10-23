@@ -112,7 +112,7 @@ The pipeline follows a modular workflow, progressing from raw paired-end sequenc
 | [Input Data & Metadata](docs/input_data.md) | FASTQ input requirements and sample metadata |
 | [Pipeline Execution](docs/pipeline_execution.md) | Execution of individual computational stages |
 | [Quality Control](docs/quality_control.md) | Sequencing, alignment, and expression-level QC |
-| [Output Files & Data Products](docs/output_files.md) | Alignment files, quantification outputs, and expression matrices |
+| [Output Files](docs/output_files.md) | Alignment files, quantification outputs, and expression matrices |
 
 ## Acknowledgments & References
 
