@@ -116,13 +116,13 @@ Downstream Analysis: Expression matrices undergo filtering, normalization, and d
 
 | Section | Description |
 |---|---|
-| [Software & Dependencies](docs/software-dependencies.md) | Bioinformatics tools, software versions, and computational environments |
+| [Software & Dependencies](docs/software_dependencies.md) | Bioinformatics tools, software versions, and computational environments |
 | [Installation & Environment Setup](docs/installation.md) | Conda and Apptainer configuration |
-| [Reference Genome & Annotation](docs/reference-genome.md) | GRCh38, GENCODE, and reference index preparation |
-| [Input Data & Metadata](docs/input-data.md) | FASTQ input requirements and sample metadata |
-| [Pipeline Execution](docs/pipeline-execution.md) | Execution of individual computational stages |
-| [Quality Control](docs/quality-control.md) | Sequencing, alignment, and expression-level QC |
-| [Output Files & Data Products](docs/output-files.md) | Alignment files, quantification outputs, and expression matrices |
+| [Reference Genome & Annotation](docs/reference_genome.md) | GRCh38, GENCODE, and reference index preparation |
+| [Input Data & Metadata](docs/input_data.md) | FASTQ input requirements and sample metadata |
+| [Pipeline Execution](docs/pipeline_execution.md) | Execution of individual computational stages |
+| [Quality Control](docs/quality_control.md) | Sequencing, alignment, and expression-level QC |
+| [Output Files & Data Products](docs/output_files.md) | Alignment files, quantification outputs, and expression matrices |
 
 ## Acknowledgments & References
 
