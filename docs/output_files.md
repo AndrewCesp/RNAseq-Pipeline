@@ -59,8 +59,8 @@ Individual sample quantification results are consolidated into expression matric
 
 ## 6. Example Output Organization
 
-The directory tree below illustrates a possible repository-independent results layout. It is **not yet a guarantee of the paths produced by the current scripts**.
-<!-- TODO: I need to update this after a clear script path is defined  -->
+<!-- TODO:The directory tree below illustrates a possible repository-independent results layout. It is **not yet a guarantee of the paths produced by the current scripts**.
+ I need to update this after a clear script path is defined  -->
 ```text
 results/
 ├── preprocessing/
