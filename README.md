@@ -100,7 +100,7 @@ flowchart TD
     linkStyle default stroke:#64748B,stroke-width:2px
 ```
 ### Workflow Description
-Input and Preprocessing: Paired-end FASTQ files are processed using fastp for adapter trimming and quality filtering. Sample metadata and reference genome annotations provide the information required for subsequent analyses.
+Input and Preprocessing: Paired-end FASTQ files are processed using fastp for adapter trimming and quality filtering. Sample metadata and reference genome annotations provide the information required.
 
 Alignment: STAR performs splice-aware alignment against the reference genome, generating genomic and transcriptomic alignment files for downstream applications.
 
