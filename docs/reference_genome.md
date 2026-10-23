@@ -2,7 +2,7 @@
 
 RNA-seq alignment and gene expression quantification require a reference genome assembly, transcript annotation, and tool-formatted reference indexes.
 
-This workflow uses the **human GRCh38 reference genome assembly** and **GENCODEv48 gene annotations**. Reference indexes are prepared for individual alignment and quantification tools to ensure compatibility with their respective programs.
+This workflow uses the **human GRCh38 reference genome assembly** and **GENCODEv48 gene annotations**. Reference indexes are prepared for individual alignment and quantification tools.
 
 ### Reference Data
 
