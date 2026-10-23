@@ -103,20 +103,18 @@ validate_inputs() {
 run_star() {
     local sample_dir="${OUTDIR%/}/${SAMPLE}"
     local star_out="${sample_dir}/star_out"
-
     if [[ -e "$sample_dir" && ! -d "$sample_dir" ]]; then
         echo "ERROR: Output path is not a directory: $sample_dir" >&2
         exit 1
     fi
-
     if [[ -d "$sample_dir" && -n "$(ls -A "$sample_dir")" ]]; then
         echo "ERROR: Output directory is not empty: $sample_dir" >&2
         exit 1
     fi
-
+    
     mkdir -p "$star_out"
-
     local -a apptainer_cmd=(apptainer exec)
+    
     if [[ -n "$BIND" ]]; then
         apptainer_cmd+=(--bind "$BIND")
     fi
