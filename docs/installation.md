@@ -1,1 +1,51 @@
+## Installation & Environment Setup
 
+The RNA-seq pipeline is designed to be executed on Linux-based systems, including high-performance computing (HPC) clusters managed by Slurm.
+
+Software dependencies are managed using Conda environments and containerized applications through Apptainer.
+
+### Prerequisites
+
+The following components are required depending on the selected workflow:
+
+- Conda or a compatible environment manager
+- Apptainer for containerized GTEx pipeline execution
+- Slurm workload manager for HPC job scheduling
+- Reference genome, gene annotation, and compatible alignment/quantification indexes
+
+### Repository Setup
+
+Clone repository and navigate to the project directory:
+
+```bash
+git clone https://github.com/andrewcesp/RNAseq-Pipeline.git
+cd RNAseq-Pipeline
+```
+
+### Software Environment Configuration
+
+Software dependencies are managed using Conda to maintain consistent package versions across workflows. The RNA-seq environment includes tools for sequencing quality control, read alignment, gene expression quantification, and downstream analysis.
+
+**Create the Conda environment:**
+
+```bash
+conda env create -f environments/rnaseq.yml
+```
+
+The environment specification (`environments/rnaseq.yml`) outlines the required software packages, versions, and installation channels to support reproduciblity.
+
+### GTEx Container Setup
+
+The GTEx Consortium RNA-seq pipeline (V11) is distributed as a Docker container by the Broad Institute. For execution on Linux-based high-performance computing (HPC) systems, the Docker image can be converted into Singularity Image Format (SIF) and executed using Apptainer.
+
+**Download and build the GTEx V11 container image:**
+
+```bash
+apptainer pull gtex_rnaseq_V11.sif docker://broadinstitute/gtex_rnaseq:V11
+```
+
+**Source:** [GTEx Consortium RNA-seq Pipeline](https://github.com/broadinstitute/gtex-pipeline/tree/master/rnaseq)
+
+### Reference Preparation
+
+Prior to executing the pipeline, users must obtain the appropriate reference genome and annotation files and prepare compatible indexes for their selected alignment and quantification tools.
