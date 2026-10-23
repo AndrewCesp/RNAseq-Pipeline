@@ -1,3 +1,4 @@
+
 #!/usr/bin/env bash
 set -euo pipefail
 
@@ -8,64 +9,119 @@ set -euo pipefail
 # Outputs: Trimmed FASTQs and per-sample HTML/JSON reports
 ################################################################################
 
-# Input arguments
+usage() {
+    cat <<EOF
+Usage: fastp.sh --sample ID --read1 FILE --read2 FILE --outdir DIR [OPTIONS]
+
+Required arguments:
+    --sample ID       Sample identifier
+    --read1 FILE      Raw R1 FASTQ.gz file
+    --read2 FILE      Raw R2 FASTQ.gz file
+    --outdir DIR      Output directory for processed FASTQs and reports
+
+Optional arguments:
+    --threads N       Number of CPU threads (default: 4)
+    -h, --help        Display usage information
+
+Example:
+    bash fastp.sh \
+        --sample Sample01 \
+        --read1 data/fastq/Sample01_R1.fastq.gz \
+        --read2 data/fastq/Sample01_R2.fastq.gz \
+        --outdir results/fastp \
+        --threads 4
+EOF
+}
+
 SAMPLE=""
 READ1=""
 READ2=""
 OUTDIR=""
 THREADS=4
-
-# Parse command-line arguments
 while [[ $# -gt 0 ]]; do
     case "$1" in
-        --sample) SAMPLE="$2"; shift 2 ;;
-        --read1) READ1="$2"; shift 2 ;;
-        --read2) READ2="$2"; shift 2 ;;
-        --outdir) OUTDIR="$2"; shift 2 ;;
-        --threads) THREADS="$2"; shift 2 ;;
-        *) echo "Unknown argument: $1" >&2; exit 1 ;;
+        --sample|--read1|--read2|--outdir|--threads)
+            if [[ $# -lt 2 || -z "${2:-}" || "$2" == --* ]]; then
+                echo "ERROR: $1 requires a value." >&2
+                exit 1
+            fi
+            case "$1" in
+                --sample)  SAMPLE="$2" ;;
+                --read1)   READ1="$2" ;;
+                --read2)   READ2="$2" ;;
+                --outdir)  OUTDIR="$2" ;;
+                --threads) THREADS="$2" ;;
+            esac
+            shift 2 ;;
+            
+        -h|--help) usage;
+            exit 0 ;;
+            
+        *)
+            echo "ERROR: Unknown argument: $1" >&2
+            usage >&2
+            exit 1
+            ;;
     esac
 done
 
-# Validate required arguments
-if [[ -z "$SAMPLE" || -z "$READ1" || -z "$READ2" || -z "$OUTDIR" ]]; then
-    echo "ERROR: Missing required arguments." >&2
-    exit 1
-fi
-
-# Verify input FASTQ files
-for FASTQ in "$READ1" "$READ2"; do
-    if [[ ! -s "$FASTQ" ]]; then
-        echo "ERROR: Missing or empty FASTQ: $FASTQ" >&2
+validate_inputs() {
+    # Verify required arguments
+    if [[ -z "$SAMPLE" || -z "$READ1" || -z "$READ2" || -z "$OUTDIR" ]]; then
+        echo "ERROR: Missing required arguments." >&2
+        usage >&2
         exit 1
     fi
-done
+    # Validate sample identifier
+    if [[ ! "$SAMPLE" =~ ^[A-Za-z0-9][A-Za-z0-9._-]*$ ]]; then
+        echo "ERROR: Invalid sample ID: $SAMPLE" >&2
+        exit 1
+    fi
+    # Validate thread count
+    if [[ ! "$THREADS" =~ ^[1-9][0-9]*$ ]]; then
+        echo "ERROR: --threads must be a positive integer." >&2
+        exit 1
+    fi
+    # Verify fastp is installed
+    if ! command -v fastp >/dev/null 2>&1; then
+        echo "ERROR: fastp not found in current environment." >&2
+        exit 1
+    fi
+    # Verify paired-end FASTQ inputs
+    for fastq in "$READ1" "$READ2"; do
+        if [[ ! -s "$fastq" ]]; then
+            echo "ERROR: Missing or empty FASTQ file: $fastq" >&2
+            exit 1
+        fi
+    done
+    # Ensure R1 and R2 are different files
+    if [[ "$READ1" -ef "$READ2" ]]; then
+        echo "ERROR: R1 and R2 cannot be the same file." >&2
+        exit 1
+    fi
+}
 
-# Output directories
-REPORT_DIR="${OUTDIR}/report"
-mkdir -p "$OUTDIR" "$REPORT_DIR"
-
-# Output filenames
-OUT_R1="${OUTDIR}/${SAMPLE}_R1.fastp.fastq.gz"
-OUT_R2="${OUTDIR}/${SAMPLE}_R2.fastp.fastq.gz"
-
-HTML_REPORT="${REPORT_DIR}/${SAMPLE}_fastp.html"
-JSON_REPORT="${REPORT_DIR}/${SAMPLE}_fastp.json"
-
-################################################################################
-# Run fastp
-################################################################################
-
-echo "Starting fastp preprocessing: $SAMPLE"
-
-fastp \
-    --in1 "$READ1" \
-    --in2 "$READ2" \
-    --out1 "$OUT_R1" \
-    --out2 "$OUT_R2" \
-    --html "$HTML_REPORT" \
-    --json "$JSON_REPORT" \
-    --thread "$THREADS" \
-    --detect_adapter_for_pe
-
-echo "Completed fastp preprocessing: $SAMPLE"
+run_fastp() {
+    # Output directories
+    local report_dir="${OUTDIR}/report"
+    mkdir -p "$OUTDIR" "$report_dir"
+    # Processed FASTQ filenames
+    local out_r1="${OUTDIR}/${SAMPLE}_R1.fastp.fastq.gz"
+    local out_r2="${OUTDIR}/${SAMPLE}_R2.fastp.fastq.gz"
+    # Quality control reports
+    local html_report="${report_dir}/${SAMPLE}_fastp.html"
+    local json_report="${report_dir}/${SAMPLE}_fastp.json"
+    echo "[$(date '+%Y-%m-%d %H:%M:%S')] Starting fastp: ${SAMPLE}"
+    fastp \
+        --in1 "$READ1" \
+        --in2 "$READ2" \
+        --out1 "$out_r1" \
+        --out2 "$out_r2" \
+        --html "$html_report" \
+        --json "$json_report" \
+        --thread "$THREADS" \
+        --detect_adapter_for_pe
+    echo "[$(date '+%Y-%m-%d %H:%M:%S')] Completed fastp: ${SAMPLE}"
+}
+validate_inputs
+run_fastp
