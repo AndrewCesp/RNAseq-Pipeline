@@ -41,7 +41,7 @@ Gene-level read counting is performed using featureCounts, which assigns genome-
 
 RSEM uses probabilistic modeling to estimate gene- and transcript-level expression abundance. Quantification can be performed using STAR-generated transcriptome alignments.
 
-RSEM generates per-sample gene- and transcript-level expression estimates, including expected counts, TPM, and FPKM.
+RSEM generates individual sample gene- and transcript-level expression estimates, including expected counts, TPM, and FPKM.
 
 ### 6. Expression Matrix Generation
 
