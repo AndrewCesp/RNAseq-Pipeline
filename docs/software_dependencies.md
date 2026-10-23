@@ -25,7 +25,7 @@ The following software packages are installed within the Conda environment and s
 
 ### GTEx Consortium RNA-seq V11 Container
 
-The GTEx Consortium RNA-seq V11 container provides a standardized computational environment for reference alignment, expression quantification, and RNA-seq quality assessment. The container is executed using Apptainer on a Linux-based HPC system.
+The GTEx Consortium RNA-seq V11 container provides a standardized environment for reference alignment, expression quantification, and RNA-seq quality assessment. The container is executed using Apptainer on a Linux-based HPC system.
 
 | Category | Software | Version | Purpose |
 |---|---|---|---|
