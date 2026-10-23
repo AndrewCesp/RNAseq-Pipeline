@@ -2,7 +2,7 @@
 
 The RNA-seq pipeline generates processed sequencing reads, alignment files, quality-control reports, individual sample expression estimates, and merged expression matrices for downstream analysis. Outputs depend on which workflow components are executed(**RSEM and featureCounts are alternative approaches**).
 
-## 1. Read Preprocessing Outputs
+## Read Preprocessing Outputs
 
 | Tool | Output | Description |
 |---|---|---|
@@ -10,7 +10,7 @@ The RNA-seq pipeline generates processed sequencing reads, alignment files, qual
 | fastp | HTML and JSON reports | Read-quality, filtering, and adapter-trimming summaries |
 | FastQC | `*_fastqc.html`, `*_fastqc.zip` | Individual sample sequencing quality reports |
 
-## 2. Alignment Outputs
+## Alignment Outputs
 
 | Tool | Output | Description |
 |---|---|---|
@@ -18,7 +18,7 @@ The RNA-seq pipeline generates processed sequencing reads, alignment files, qual
 | STAR | `Aligned.toTranscriptome.out.bam` | Transcriptome-coordinate alignments for STAR-to-RSEM quantification |
 | STAR | `Log.final.out` | Alignment statistics |
 
-## 3. Quantification Outputs
+## Quantification Outputs
 
 ### featureCounts
 
@@ -35,7 +35,7 @@ RSEM generates separate expression estimation files for each sample:
 
 RSEM reports estimated counts, which differ from the assigned counts reported by featureCounts.
 
-## 4. Multi-Sample Expression Matrices
+## Multi-Sample Expression Matrices
 
 Individual sample quantification results are consolidated into expression matrices with genes or transcripts as rows and samples as columns.
 
@@ -47,7 +47,7 @@ Individual sample quantification results are consolidated into expression matric
 | FPKM matrix | RSEM | Alternative normalized expression summaries |
 | Transcript-level matrices | RSEM (optional) | Transcript/isoform abundance comparisons |
 
-## 5. Quality-Control Outputs
+## Quality-Control Outputs
 
 | Tool | Output | Description |
 |---|---|---|
@@ -57,7 +57,7 @@ Individual sample quantification results are consolidated into expression matric
 | SAMtools | `flagstat`, `stats`, or `idxstats` | BAM alignment and reference statistics |
 | MultiQC | `multiqc_report.html` and associated data directory | Aggregated visual QC report across samples and supported software |
 
-## 6. Example Output Organization
+## Example Output Organization
 
 <!-- TODO:The directory tree below illustrates a possible repository-independent results layout. It is **not yet a guarantee of the paths produced by the current scripts**.
  I need to update this after a clear script path is defined  -->
