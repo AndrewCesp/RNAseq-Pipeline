@@ -18,8 +18,6 @@ Processed sequencing reads are aligned to a reference genome using the splice-aw
 
 STAR produces genome-aligned BAM files for gene-level quantification and quality assessment. Transcriptome-aligned BAM files are also generated for RSEM-based expression estimation.
 
-Alternative alignment workflows using HISAT2 are also supported.
-
 ### 4. Alignment & RNA-seq Quality Control
 
 Sequencing and alignment quality is evaluated using established RNA-seq quality assessment tools.
