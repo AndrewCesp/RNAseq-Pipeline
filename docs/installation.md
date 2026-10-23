@@ -32,7 +32,7 @@ Software dependencies are managed using Conda to maintain consistent package ver
 conda env create -f environments/rnaseq.yml
 ```
 
-The environment specification (`environments/rnaseq.yml`) outlines the required software packages, versions, and installation channels to support reproduciblity.
+The environment specification (`environments/rnaseq.yml`) outlines the required software packages, versions, and installation channels.
 
 ### GTEx Container Setup
 
