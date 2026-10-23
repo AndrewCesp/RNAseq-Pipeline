@@ -60,6 +60,6 @@ The workflow uses the **human GRCh38 reference genome assembly** and **GENCODE v
 
 Reference genomes and annotations must be obtained prior to execution, while tool-specific indexes can be generated from these files or reused from an existing compatible reference build.
 
-For detailed information on reference compatibility, STAR genome index generation, and RSEM reference preparation, refer to the [Reference Genome & Annotation](reference-genome.md) documentation.
+For detailed information on reference compatibility, STAR genome index generation, and RSEM reference preparation, refer to the [Reference Genome & Annotation](reference_genome.md) documentation.
 
 [← Back to README](../README.md)
