@@ -100,17 +100,7 @@ flowchart TD
     linkStyle default stroke:#64748B,stroke-width:2px
 ```
 ### Workflow Description
-Input and Preprocessing: Paired-end FASTQ files are processed using fastp for adapter trimming and quality filtering. Sample metadata and reference genome annotations provide the information required.
-
-Alignment: STAR performs splice-aware alignment against the reference genome, generating genomic and transcriptomic alignment files for downstream applications.
-
-Quality Assessment: FastQC, RSeQC, RNA-SeQC, and Picard provide sequencing and alignment quality metrics, with MultiQC aggregating supported reports into a consolidated quality-control summary.
-
-Expression Quantification: featureCounts performs gene-level read counting from genomic alignments, while RSEM estimates gene- and transcript-level expression from transcriptomic alignments.
-
-Expression Matrix Generation: Individual sample quantification outputs are consolidated into a multiple sample expression matrices containing gene counts, expected counts, or TPM estimates.
-
-Downstream Analysis: Expression matrices undergo filtering, normalization, and differential gene expression analysis.
+The pipeline follows a modular workflow, progressing from raw paired-end sequencing reads to quality-controlled gene and transcript expression estimates suitable for downstream statistical analysis. Alternative alignment and quantification strategies are supported, including workflows adapted from the GTEx Consortium RNA-seq pipeline.
 
 ## Documentation
 
