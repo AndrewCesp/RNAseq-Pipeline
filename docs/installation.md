@@ -48,7 +48,7 @@ apptainer pull gtex_rnaseq_V11.sif docker://broadinstitute/gtex_rnaseq:V11
 
 ### Reference Preparation
 
-Prior to executing the pipeline, users must obtain the appropriate reference genome and annotation files and prepare compatible indexes for their selected alignment and quantification tools.
+Prior to executing the pipeline, users must obtain the appropriate reference genome and annotation files and prepare compatible indexes for their selected alignment and quantification tools. For detailed information on reference genome assemblies, gene annotations, and index preparation, refer to the [Reference Genome & Annotation](reference_genome.md) documentation.
 
 ---
 
