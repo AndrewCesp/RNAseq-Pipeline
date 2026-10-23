@@ -15,7 +15,68 @@ Alignment and quantification require compatible genome assemblies, gene annotati
 | STAR Genome Index | Index directory | Splice-aware alignment using STAR |
 | RSEM Reference | RSEM reference prefix and associated files | Transcript abundance estimation |
 
-Reference genome versions and annotation releases should be consistent across the selected computational workflow. Additional reference preparation details are provided in the **Reference Genome & Annotation** section.
+## Reference Index Preparation
+
+Index preparation can be performed through the GTEx V11 Apptainer container.
+
+### 1. Reference Configuration
+
+Define the reference files, output directories, and parameters prior to index generation.
+
+```bash
+# Container image
+IMG="gtex_rnaseq_V11.sif"
+
+# Reference files
+REF_DIR="references"
+FASTA="${REF_DIR}/genome.fa"
+GTF="${REF_DIR}/annotation.gtf"
+
+# Reference index parameters
+THREADS=15
+READ_LENGTH=150
+SJDB_OVERHANG=$((READ_LENGTH - 1))
+
+# Reference index outputs
+STAR_INDEX="${REF_DIR}/STAR_index"
+RSEM_REF_PREFIX="${REF_DIR}/RSEM/reference"
+
+# Create output directories
+mkdir -p "${STAR_INDEX}"
+mkdir -p "${RSEM_REF_PREFIX}"
+```
+
+### 2. STAR Genome Index Generation
+
+STAR requires a genome index containing reference sequences and annotated splice junction data for splice-aware RNA-seq alignment.
+
+```bash
+apptainer exec \
+    "${IMG}" \
+    STAR \
+        --runMode genomeGenerate \
+        --genomeDir "${STAR_INDEX}" \
+        --genomeFastaFiles "${FASTA}" \
+        --sjdbGTFfile "${GTF}" \
+        --sjdbOverhang "${SJDB_OVERHANG}" \
+        --runThreadN "${THREADS}"
+```
+
+The generated STAR index is used for reference genome alignment.
+
+### 3. RSEM Reference Preparation
+
+RSEM requires a transcript reference derived from the genome assembly and corresponding gene annotation.
+
+```bash
+apptainer exec \
+    "${IMG}" \
+    rsem-prepare-reference \
+        --num-threads "${THREADS}" \
+        --gtf "${GTF}" \
+        "${FASTA}" \
+        "${RSEM_REF_PREFIX}"
+```
 
 ### Reference Compatibility
 
