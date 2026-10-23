@@ -6,7 +6,7 @@ Software dependencies are managed using Conda environments and containerized app
 
 ### Prerequisites
 
-The following components are required depending on the selected workflow:
+The following components are required depending on the designed workflow:
 
 - Conda or a compatible environment manager
 - Apptainer for containerized GTEx pipeline execution
