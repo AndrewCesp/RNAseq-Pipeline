@@ -50,3 +50,7 @@ The pipeline is designed for Linux-based high-performance computing (HPC) enviro
 | Workflow Automation | Bash | TBD | Pipeline execution, scripting, and file management |
 | Programming Language | Python | 3.11.15 | Data processing and computational scripting |
 | Statistical Computing | R | 4.5.3 | Statistical analysis and data visualization |
+
+---
+
+[← Back to README](../README.md)
