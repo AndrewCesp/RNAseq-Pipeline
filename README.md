@@ -100,7 +100,7 @@ flowchart TD
     linkStyle default stroke:#64748B,stroke-width:2px
 ```
 ### Workflow Description
-The pipeline follows a modular workflow, progressing from raw paired-end sequencing reads to quality-controlled gene and transcript expression estimates suitable for downstream statistical analysis. Alternative alignment and quantification strategies are supported, including workflows adapted from the GTEx Consortium RNA-seq pipeline.
+The pipeline follows a modular workflow, progressing from raw paired-end sequencing reads to quality controlled gene and transcript expression estimates appropriate for downstream statistical analysis. Alternative alignment and quantification strategies are supported, including workflows adapted from the GTEx Consortium RNA-seq pipeline.
 
 ## Documentation
 
