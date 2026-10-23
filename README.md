@@ -132,6 +132,6 @@ The workflows integrates established open-source bioinformatics tools for sequen
 
 ## License
 
-This repository currently does not have an open-source license.
+This repository currently does not have a license.
 
 <!-- TODO: Confirm code ownership and licensing permissions before public release. -->
