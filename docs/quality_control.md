@@ -68,3 +68,7 @@ These assessments may include:
 - Evaluation of sequencing batch effects.
 
 Samples showing abnormal quality metrics or expression patterns are reviewed before inclusion in downstream statistical analyses. Sample exclusion decisions should be supported by documented technical or biological evidence rather than individual metrics alone.
+
+---
+
+[← Back to README](../README.md)
