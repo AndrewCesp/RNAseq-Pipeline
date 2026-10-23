@@ -1,7 +1,7 @@
 # RNAseq-Pipeline
 A reusable, and well-documented bioinformatic workflow for processing and analyzing bulk RNA-seq data.
 
-## Overview
+## Pipeline Overview
 This RNA-seq pipeline aims to provide a reproducible workflow for processing and analyzing bulk RNA-seq data by integrating established bioinformatics tools and RSEM-based gene expression quantification following the GTEx Consortium's RNA-seq pipeline.      
 
 ## Pipeline Features
