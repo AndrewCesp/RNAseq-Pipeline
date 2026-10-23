@@ -10,7 +10,7 @@ Read Preprocessing: Adapter trimming, quality filtering, and preprocessing of pa
 
 GTEx Consortium Pipeline Integration: Implementation of the GTEx RNA-seq V11 container image through Singularity/Apptainer, providing a standardized computational environment for RNA-seq alignment, quantification, and quality control.
 
-Sequence Alignment: Reference genome alignment using STAR and HISAT2.
+Sequence Alignment: Reference genome alignment using STAR.
 
 Gene and Transcript Quantification: Gene-level read counting using featureCounts and estimation of gene- and transcript-level expression using RSEM.
 
