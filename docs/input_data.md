@@ -63,3 +63,7 @@ The custom workflows use the human GRCh38 reference genome assembly and GENCODE 
 Reference genome assemblies, gene annotations, and quantification indexes must remain compatible throughout the analysis. Differences in annotation releases, transcript definitions, or reference sequences can affect read alignment, feature assignment, and expression estimates.
 
 Reference configurations are documented independently for custom alignment and quantification workflows and GTEx Consortium-based workflows to distinguish differences in genome assemblies, annotation releases, and index preparation methods.
+
+---
+
+[← Back to README](../README.md)
