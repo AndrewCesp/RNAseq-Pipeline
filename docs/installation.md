@@ -1,6 +1,6 @@
 ## Installation & Environment Setup
 
-The RNA-seq pipeline is designed to be executed on Linux-based systems, including high-performance computing (HPC) clusters managed by Slurm.
+Designed to be executed on Linux-based systems, including high-performance computing (HPC) clusters managed by Slurm.
 
 Software dependencies are managed using Conda environments and containerized applications through Apptainer.
 
