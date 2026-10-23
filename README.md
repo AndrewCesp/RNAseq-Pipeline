@@ -112,13 +112,19 @@ Expression Matrix Generation: Individual sample quantification outputs are conso
 
 Downstream Analysis: Expression matrices undergo filtering, normalization, and differential gene expression analysis.
 
-## Software & Dependencies
+## Documentation
 
-## Reference Genome & Annotation
+| Section | Description |
+|---|---|
+| [Software & Dependencies](docs/software-dependencies.md) | Bioinformatics tools, software versions, and computational environments |
+| [Installation & Environment Setup](docs/installation.md) | Conda and Apptainer configuration |
+| [Reference Genome & Annotation](docs/reference-genome.md) | GRCh38, GENCODE, and reference index preparation |
+| [Input Data & Metadata](docs/input-data.md) | FASTQ input requirements and sample metadata |
+| [Pipeline Execution](docs/pipeline-execution.md) | Execution of individual computational stages |
+| [Quality Control](docs/quality-control.md) | Sequencing, alignment, and expression-level QC |
+| [Output Files & Data Products](docs/output-files.md) | Alignment files, quantification outputs, and expression matrices |
 
-## Installation & Environment Setup
+## Acknowledgments & References
 
-## Input Data & Metadata
-
-## Pipeline Execution
+## License
 
