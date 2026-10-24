@@ -23,7 +23,7 @@ Downstream Analysis: Gene expression filtering, normalization, and differential 
 Reproducibility: Containerized software environments, Conda-based software environments, and Bash/Slurm workflows designed to be executed on a Linux-based high-performance computing (HPC) systems.
 
 ## Workflow Overview
-This RNA-seq pipeline is organized to begin with paired-end FASTQ sequencing data which then progresses through read preprocessing, reference genome alignment, quality assessment, and gene expression quantification. The workflow outlined below incorporates the GTEx Consortium RNA-seq pipeline (V11), executed using Apptainer, alongside other additional bioinformatics tools for alternative gene quantification strategies.
+This RNA-seq pipeline is organized to begin with paired-end FASTQ sequencing data which then progresses through read preprocessing, reference genome alignment, quality assessment, and gene expression quantification. The workflow outlined below incorporates the GTEx Consortium RNA-seq pipeline (V11), executed using Apptainer, alongside other additional bioinformatics tools for alternative gene quantification methods.
 
 ```mermaid 
 flowchart TD
