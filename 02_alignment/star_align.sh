@@ -2,7 +2,14 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Paired-end RNA-seq alignment using the GTEx STAR wrapper
+################################################################################
+# Paired-end RNA-seq alignment using STAR (GTEx Consortium V11)
+#
+# Inputs:  Preprocessed paired-end FASTQ files (R1 and R2), STAR genome index,
+#          and GTEx V11 Apptainer container image
+# Outputs: Genome- and transcriptome-aligned BAM files, alignment statistics,
+#          and splice junction reports
+################################################################################
 
 usage() {
     cat <<'USAGE'
