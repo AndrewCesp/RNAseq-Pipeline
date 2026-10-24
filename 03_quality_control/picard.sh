@@ -25,7 +25,7 @@ Optional:
 USAGE
 }
 
-### Set up variables
+## Set up variables
 SAMPLE=""
 BAM=""
 IMG=""
