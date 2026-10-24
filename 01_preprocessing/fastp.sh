@@ -33,18 +33,29 @@ Example:
 EOF
 }
 
+## Set up variables
 SAMPLE=""
 READ1=""
 READ2=""
 OUTDIR=""
 THREADS=4
+##
+
+## Parse command-line arguments
+# Loop through all arguments passed to the script
 while [[ $# -gt 0 ]]; do
     case "$1" in
+
+        # Check for recognized command-line arguments
         --sample|--read1|--read2|--outdir|--threads)
+
+            # Make sure each argument has a value
             if [[ $# -lt 2 || -z "${2:-}" || "$2" == --* ]]; then
                 echo "ERROR: $1 requires a value." >&2
                 exit 1
             fi
+
+            # Assign the provided values to their corresponding variables
             case "$1" in
                 --sample)  SAMPLE="$2" ;;
                 --read1)   READ1="$2" ;;
@@ -52,11 +63,15 @@ while [[ $# -gt 0 ]]; do
                 --outdir)  OUTDIR="$2" ;;
                 --threads) THREADS="$2" ;;
             esac
+
+            # Remove the processed argument and its value
             shift 2 ;;
-            
+
+        # Display help instructions if requested
         -h|--help) usage;
             exit 0 ;;
-            
+
+        # Exit if an unknown argument is provided
         *)
             echo "ERROR: Unknown argument: $1" >&2
             usage >&2
@@ -72,21 +87,25 @@ validate_inputs() {
         usage >&2
         exit 1
     fi
+    
     # Validate sample identifier
     if [[ ! "$SAMPLE" =~ ^[A-Za-z0-9][A-Za-z0-9._-]*$ ]]; then
         echo "ERROR: Invalid sample ID: $SAMPLE" >&2
         exit 1
     fi
+    
     # Validate thread count
     if [[ ! "$THREADS" =~ ^[1-9][0-9]*$ ]]; then
         echo "ERROR: --threads must be a positive integer." >&2
         exit 1
     fi
+    
     # Verify fastp is installed
     if ! command -v fastp >/dev/null 2>&1; then
         echo "ERROR: fastp not found in current environment." >&2
         exit 1
     fi
+    
     # Verify paired-end FASTQ inputs
     for fastq in "$READ1" "$READ2"; do
         if [[ ! -s "$fastq" ]]; then
@@ -94,6 +113,7 @@ validate_inputs() {
             exit 1
         fi
     done
+    
     # Ensure R1 and R2 are different files
     if [[ "$READ1" -ef "$READ2" ]]; then
         echo "ERROR: R1 and R2 cannot be the same file." >&2
@@ -105,13 +125,16 @@ run_fastp() {
     # Output directories
     local report_dir="${OUTDIR}/report"
     mkdir -p "$OUTDIR" "$report_dir"
+    
     # Processed FASTQ filenames
     local out_r1="${OUTDIR}/${SAMPLE}_R1.fastp.fastq.gz"
     local out_r2="${OUTDIR}/${SAMPLE}_R2.fastp.fastq.gz"
+    
     # Quality control reports
     local html_report="${report_dir}/${SAMPLE}_fastp.html"
     local json_report="${report_dir}/${SAMPLE}_fastp.json"
     echo "[$(date '+%Y-%m-%d %H:%M:%S')] Starting fastp: ${SAMPLE}"
+    
     fastp \
         --in1 "$READ1" \
         --in2 "$READ2" \
