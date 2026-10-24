@@ -43,14 +43,14 @@ THREADS=4
 
 ## Parse command-line arguments
 # Loop through all arguments passed to the script
-while [[ $# -gt 0 ]]; do
+while (($# > 0)); do
     case "$1" in
 
         # Check for recognized command-line arguments
         --sample|--read1|--read2|--outdir|--threads)
 
             # Make sure each argument has a value
-            if [[ $# -lt 2 || -z "${2:-}" || "$2" == --* ]]; then
+            if (($# < 2)) || -z "${2:-}" || "$2" == --* ]]; then
                 echo "ERROR: $1 requires a value." >&2
                 exit 1
             fi
