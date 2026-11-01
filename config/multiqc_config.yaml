@@ -1,1 +1,43 @@
+# MultiQC settings for the RNA-seq pipeline
 
+title: "RNA-seq Pipeline Quality Control"
+subtitle: "Cohort-level sequencing, alignment, and quantification QC"
+intro_text: "Quality control summary across the RNA-seq workflow."
+
+make_data_dir: true
+data_format: "tsv"
+no_version_check: true
+
+# Keep previous reports and BAM symlinks out of recursive searches.
+fn_ignore_dirs:
+  - "*_STARpass1"
+  - "MultiQC"
+  - "multiqc_data"
+  - "bam_links"
+  - "tmp"
+
+fn_ignore_paths:
+  - "*/*_STARpass1/*"
+  - "*/MultiQC/*"
+  - "*/tmp/*"
+  - "*/bam_links/*"
+
+# Report raw and trimmed FastQC separately to avoid sample-name collisions.
+module_order:
+  - fastp
+  - fastqc:
+      name: "FastQC (before trimming)"
+      anchor: "fastqc_before"
+      path_filters:
+        - "*/before/*"
+  - fastqc:
+      name: "FastQC (after trimming)"
+      anchor: "fastqc_after"
+      path_filters:
+        - "*/after/*"
+  - star
+  - rseqc
+  - picard
+  - rna_seqc
+  - featurecounts
+  - rsem
