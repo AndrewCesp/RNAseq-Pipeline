@@ -1,1 +1,11 @@
-
+sample_id	batch	strandedness	condition	sex	age	rin	read1	read2
+Sample01	B1	first	control	F	32	8.7	raw_fastq/Sample01_R1.fastq.gz	raw_fastq/Sample01_R2.fastq.gz
+Sample02	B1	first	treated	F	34	8.6	raw_fastq/Sample02_R1.fastq.gz	raw_fastq/Sample02_R2.fastq.gz
+Sample03	B1	first	control	M	41	8.9	raw_fastq/Sample03_R1.fastq.gz	raw_fastq/Sample03_R2.fastq.gz
+Sample04	B1	first	treated	M	40	8.8	raw_fastq/Sample04_R1.fastq.gz	raw_fastq/Sample04_R2.fastq.gz
+Sample05	B1	first	control	F	29	9.1	raw_fastq/Sample05_R1.fastq.gz	raw_fastq/Sample05_R2.fastq.gz
+Sample06	B1	first	treated	F	31	9.0	raw_fastq/Sample06_R1.fastq.gz	raw_fastq/Sample06_R2.fastq.gz
+Sample07	B2	first	control	M	52	8.2	raw_fastq/Sample07_R1.fastq.gz	raw_fastq/Sample07_R2.fastq.gz
+Sample08	B2	first	treated	M	49	8.4	raw_fastq/Sample08_R1.fastq.gz	raw_fastq/Sample08_R2.fastq.gz
+Sample09	B2	first	control	F	36	8.5	raw_fastq/Sample09_R1.fastq.gz	raw_fastq/Sample09_R2.fastq.gz
+Sample10	B2	first	treated	F	38	8.3	raw_fastq/Sample10_R1.fastq.gz	raw_fastq/Sample10_R2.fastq.gz
