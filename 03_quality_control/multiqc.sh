@@ -5,7 +5,7 @@ set -euo pipefail
 # Aggregate RNA-seq quality control reports using MultiQC
 #
 # Inputs:  Directory containing RNA-seq pipeline reports and MultiQC YAML config
-# Outputs: MultiQC HTML report and parsed QC data directory
+# Outputs: MultiQC HTML report and parsed QC data directory (<report>_data)
 ################################################################################
 
 ## Display usage information
@@ -120,8 +120,14 @@ run_multiqc() {
         --config "$CONFIG" \
         --force
 
+    # MultiQC names the parsed data directory after --filename
+    # (multiqc_report.html -> multiqc_report_data); multiqc_data is the name
+    # used when no filename is given
+    local data_dir="${OUTDIR%/}/${FILENAME%.html}_data"
+    [[ -d "$data_dir" ]] || data_dir="${OUTDIR%/}/multiqc_data"
+
     # Check that the MultiQC HTML report and parsed data directory were generated
-    if [[ ! -s "$OUTDIR/$FILENAME" || ! -d "$OUTDIR/multiqc_data" ]]; then
+    if [[ ! -s "$OUTDIR/$FILENAME" || ! -d "$data_dir" ]]; then
         echo "ERROR: Expected MultiQC outputs are missing in $OUTDIR" >&2
         exit 1
     fi
@@ -129,8 +135,9 @@ run_multiqc() {
     # Display the completion time
     echo "[$(date '+%Y-%m-%d %H:%M:%S')] Completed MultiQC"
 
-    # Display the output path for the HTML report
+    # Display the output paths for the HTML report and parsed data
     echo "Report: $OUTDIR/$FILENAME"
+    echo "Data:   $data_dir"
 }
 
 ## Execute MultiQC pipeline

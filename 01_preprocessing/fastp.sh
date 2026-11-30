@@ -5,7 +5,8 @@ set -euo pipefail
 # Paired-end RNA-seq preprocessing using fastp
 #
 # Inputs:  Paired-end FASTQ files (R1 and R2)
-# Outputs: Trimmed FASTQs and per-sample HTML/JSON reports
+# Outputs: Trimmed FASTQs (<sample>_R1/R2.fastp.fastq.gz) and per-sample
+#          HTML/JSON reports (report/<sample>_fastp.html/.json)
 ################################################################################
 
 usage() {
@@ -25,8 +26,8 @@ Optional arguments:
 Example:
     bash fastp.sh \
         --sample Sample01 \
-        --read1 data/fastq/Sample01_R1.fastq.gz \
-        --read2 data/fastq/Sample01_R2.fastq.gz \
+        --read1 raw_fastq/Sample01_R1.fastq.gz \
+        --read2 raw_fastq/Sample01_R2.fastq.gz \
         --outdir results/fastp \
         --threads 4
 EOF
@@ -143,6 +144,15 @@ run_fastp() {
         --json "$json_report" \
         --thread "$THREADS" \
         --detect_adapter_for_pe
+
+    # Check that the processed FASTQs and reports were generated
+    for result in "$out_r1" "$out_r2" "$html_report" "$json_report"; do
+        if [[ ! -s "$result" ]]; then
+            echo "ERROR: Missing or empty fastp output: $result" >&2
+            exit 1
+        fi
+    done
+
     echo "[$(date '+%Y-%m-%d %H:%M:%S')] Completed fastp: ${SAMPLE}"
 }
 validate_inputs

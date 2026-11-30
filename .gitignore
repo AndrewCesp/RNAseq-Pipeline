@@ -218,3 +218,6 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Pipeline: Slurm job logs written to the submission directory
+slurm-*.out

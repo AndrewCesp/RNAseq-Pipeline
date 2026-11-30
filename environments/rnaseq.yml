@@ -1,0 +1,32 @@
+# Conda environment for the RNA-seq pipeline (activated by run_pipeline.sh via
+# CONDA_ENV in config/pipeline.conf).
+#
+# Versions mirror docs/software_dependencies.md. STAR, RSEM, Picard, RNA-SeQC,
+# and the samtools used by the workflow run inside the GTEx V11 container; the
+# copies here are for interactive use only.
+#
+# If your working environment differs, regenerate this file from it:
+#   conda env export --from-history -n rnaseq > environments/rnaseq.yml
+#
+# Create with:  conda env create -f environments/rnaseq.yml
+
+name: rnaseq
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  # Used by the pipeline scripts
+  - fastp=1.3.6                     # 01_preprocessing/fastp.sh
+  - fastqc=0.12.1                   # 01_preprocessing/fastqc.sh
+  - rseqc=5.0.4                     # 03_quality_control/rseqc.sh (infer_experiment.py)
+  - subread=2.1.1                   # 04_quantification/featurecounts.sh (featureCounts)
+  - multiqc=1.35                    # 03_quality_control/multiqc.sh
+  - r-base=4.5.3                    # 04_quantification/merge_rsem.R (Rscript)
+  - bioconductor-tximport=1.38.2    # 04_quantification/merge_rsem.R
+  - python=3.11
+  # Interactive use
+  - samtools=1.23.1
+  - star=2.7.11b
+  - rsem=1.3.3
+  - bowtie2=2.5.5
+  # - hisat2                        # version TBD; not used by the current scripts

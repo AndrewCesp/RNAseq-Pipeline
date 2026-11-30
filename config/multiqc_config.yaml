@@ -13,6 +13,7 @@ fn_ignore_dirs:
   - "*_STARpass1"
   - "MultiQC"
   - "multiqc_data"
+  - "multiqc_report_data"
   - "bam_links"
   - "tmp"
 

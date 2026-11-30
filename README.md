@@ -1,8 +1,8 @@
 # RNAseq-Pipeline
-A reusable, and well-documented bioinformatic workflow for processing and analyzing bulk RNA-seq data.
+A reusable, well-documented bioinformatic workflow for processing and analyzing bulk RNA-seq data.
 
 ## Pipeline Overview
-This RNA-seq pipeline aims to provide a reproducible workflow for processing and analyzing bulk RNA-seq data by integrating established bioinformatics tools and RSEM-based gene expression quantification following the GTEx Consortium's RNA-seq pipeline.      
+This RNA-seq pipeline aims to provide a reproducible workflow for processing and analyzing bulk RNA-seq data by integrating established bioinformatics tools and RSEM-based gene expression quantification following the GTEx Consortium's RNA-seq pipeline.
 
 ## Pipeline Features
 
@@ -14,16 +14,16 @@ Sequence Alignment: Reference genome alignment using STAR.
 
 Gene and Transcript Quantification: Gene-level read counting using featureCounts and estimation of gene- and transcript-level expression using RSEM.
 
-Quality Control: Assessment of sequencing quality, mapping summaries, library strandedness, and other RNA-seq metrics using FastQC, RSeQC, samtools, RNA-SeQC, and MultiQC.
+Quality Control: Assessment of sequencing quality, mapping summaries, duplication, library strandedness, and other RNA-seq metrics using FastQC, fastp, STAR, RSeQC, Picard, RNA-SeQC, and MultiQC.
 
-Expression Matrix Generation: Consolidation of individual sample quantification outputs into gene expression matrices for downstream analysis.
+Expression Matrix Generation: Consolidation of individual sample quantification outputs into cohort-level matrices: a featureCounts gene count matrix and RSEM gene-level expected count, TPM, and effective length matrices merged with tximport.
 
-Downstream Analysis: Gene expression filtering, normalization, and differential expression analysis using R, Python, and Bioconductor packages.
+Downstream Analysis (planned): Gene expression filtering, normalization, and differential expression analysis using R, Python, and Bioconductor packages. These scripts are not yet included in this repository.
 
-Reproducibility: Containerized software environments, Conda-based software environments, and Bash/Slurm workflows designed to be executed on a Linux-based high-performance computing (HPC) systems.
+Reproducibility: Containerized software environments, Conda-based software environments, and Bash/Slurm workflows designed to be executed on Linux-based high-performance computing (HPC) systems.
 
 ## Workflow Overview
-This RNA-seq pipeline is organized to begin with paired-end FASTQ sequencing data which then progresses through read preprocessing, reference genome alignment, quality assessment, and gene expression quantification. The workflow outlined below incorporates the GTEx Consortium RNA-seq pipeline (V11), executed using Apptainer, alongside other additional bioinformatics tools for alternative gene quantification methods.
+This RNA-seq pipeline is organized to begin with paired-end FASTQ sequencing data which then progresses through read preprocessing, reference genome alignment, quality assessment, and gene expression quantification. The workflow outlined below incorporates the GTEx Consortium RNA-seq pipeline (V11), executed using Apptainer, alongside additional bioinformatics tools for alternative gene quantification methods.
 
 ```mermaid 
 flowchart TD
@@ -55,9 +55,10 @@ flowchart TD
     N["Gene Count Matrix"]
     O["RSEM Expression Matrices<br/>Expected Counts / TPM"]
     P["MultiQC<br/>QC Report Aggregation"]
-    Q["Downstream Analysis<br/>Filtering / Normalization / PCA / DE"]
+    Q["Downstream Analysis (planned)<br/>Filtering / Normalization / PCA / DE"]
 
     A --> D
+    A --> E
     B --> D
     C --> F
     D --> E
@@ -68,10 +69,14 @@ flowchart TD
     M --> N
     K --> O
 
+    D --> P
     E --> P
+    F --> P
     I --> P
     J --> P
     L --> P
+    M --> P
+    K --> P
 
     N --> Q
     O --> Q
@@ -100,7 +105,29 @@ flowchart TD
     linkStyle default stroke:#64748B,stroke-width:2px
 ```
 ### Workflow Description
-The pipeline follows a modular workflow, progressing from raw paired-end sequencing reads to quality controlled gene and transcript expression estimates appropriate for downstream statistical analysis. Alternative alignment and quantification strategies are supported, including workflows adapted from the GTEx Consortium RNA-seq pipeline.
+The pipeline follows a modular workflow, progressing from raw paired-end sequencing reads to quality controlled gene and transcript expression estimates appropriate for downstream statistical analysis. Reads are aligned with STAR using the GTEx Consortium RNA-seq pipeline, and gene expression can be quantified with two alternative approaches: featureCounts gene counts from the genome alignments, or RSEM gene- and transcript-level estimates from the transcriptome alignments. RNA-SeQC also reports GTEx-style gene counts and TPM for each sample.
+
+## Repository Structure
+
+```text
+RNAseq-Pipeline/
+├── 01_preprocessing/     fastp.sh, fastqc.sh
+├── 02_alignment/         star_align.sh
+├── 03_quality_control/   rseqc.sh, picard.sh, rnaseqc.sh, multiqc.sh
+├── 04_quantification/    featurecounts.sh, rsem_quantify.sh, merge_rsem.sh, merge_rsem.R
+├── 05_workflow/          run_pipeline.sh (runs every step on Slurm)
+├── config/               pipeline.conf, multiqc_config.yaml
+├── environments/         rnaseq.yml (Conda environment)
+├── metadata/             metadata.example.tsv (sample table template)
+└── docs/                 documentation
+```
+
+## Quick Start
+
+1. Create the Conda environment and pull the GTEx V11 container ([Installation](docs/installation.md)).
+2. Prepare the reference files ([Reference Genome & Annotation](docs/reference_genome.md)).
+3. Edit `config/pipeline.conf` and create the sample metadata table ([Input Data & Metadata](docs/input_data.md)).
+4. Submit the steps with `05_workflow/run_pipeline.sh` ([Pipeline Execution](docs/pipeline_execution.md)).
 
 ## Documentation
 
@@ -110,7 +137,7 @@ The pipeline follows a modular workflow, progressing from raw paired-end sequenc
 | [Installation & Environment Setup](docs/installation.md) | Conda and Apptainer configuration |
 | [Reference Genome & Annotation](docs/reference_genome.md) | GRCh38, GENCODE, and reference index preparation |
 | [Input Data & Metadata](docs/input_data.md) | FASTQ input requirements and sample metadata |
-| [Pipeline Execution](docs/pipeline_execution.md) | Execution of individual computational stages |
+| [Pipeline Execution](docs/pipeline_execution.md) | Running the workflow on Slurm and description of each computational stage |
 | [Quality Control](docs/quality_control.md) | Sequencing, alignment, and expression-level QC |
 | [Output Files](docs/output_files.md) | Alignment files, quantification outputs, and expression matrices |
 
@@ -118,7 +145,7 @@ The pipeline follows a modular workflow, progressing from raw paired-end sequenc
 
 This repository documents computational RNA-seq workflows developed in an academic research setting, incorporating methodologies adapted from the **GTEx Consortium RNA-seq pipeline** that is maintained by the Broad Institute.
 
-The workflows integrates established open-source bioinformatics tools for sequencing read preprocessing, alignment, expression quantification, and quality assessment. Credit for the underlying software and methodologies belongs to their respective developers and contributors.
+The workflows integrate established open-source bioinformatics tools for sequencing read preprocessing, alignment, expression quantification, and quality assessment. Credit for the underlying software and methodologies belongs to their respective developers and contributors.
 
 ### Key References
 

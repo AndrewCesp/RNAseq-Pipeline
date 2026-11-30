@@ -12,12 +12,10 @@ set -euo pipefail
 
 usage() {
     cat <<'USAGE'
-Usage: run_pipeline.sh --config FILE --metadata FILE --steps LIST [OPTIONS]
+Usage: run_pipeline.sh --config FILE --steps LIST [OPTIONS]
 
 Required:
   --config FILE          Pipeline configuration file (config/pipeline.conf)
-  --metadata FILE        Sample metadata table (TSV with sample_id, strandedness,
-                         read1, and read2 columns)
   --steps LIST           Comma-separated list of steps to run
 
 Per-sample steps (submit as a Slurm array; one array task = one metadata row):
@@ -29,14 +27,22 @@ Cohort steps (submit as a single job; NOT an array):
 Steps always run in the order listed above, regardless of the order given
 in --steps. Per-sample and cohort steps cannot be mixed in one submission.
 
+Inputs (default to the values in the configuration file):
+  --metadata FILE        Sample metadata table (default: METADATA). TSV with
+                         sample_id, strandedness, read1, and read2 columns
+
 Step-specific options:
   --fastqc-mode MODE     fastqc: before, after, or both (relative to fastp)
-  --fc-stranded VALUE    featurecounts: 0=unstranded, 1=forward, 2=reverse
+  --fc-stranded VALUE    featurecounts: 0=unstranded, 1=forward, 2=reverse, or a
+                         comma-separated list with one value per sample
+                         (default: translated from the metadata strandedness)
   --multiqc-input DIR    multiqc: directory to search for QC reports
+                         (default: RESULTS_DIR)
   --multiqc-outdir DIR   multiqc: directory for the MultiQC report
-  --merge-input DIR      merge_rsem: directory containing per-sample RSEM results
-  --merge-outdir DIR     merge_rsem: directory for merged expression matrices
-  --merge-script FILE    merge_rsem: R script that merges the RSEM results
+                         (default: MULTIQC_DIR)
+
+merge_rsem always merges RSEM_DIR into RSEM_MERGED_DIR (set in the
+configuration file) using 04_quantification/merge_rsem.R.
 
 Optional:
   --task-id N            Metadata row to run (1 = first sample); overrides
@@ -45,28 +51,20 @@ Optional:
 
 Examples:
   # Per-sample steps for a 10-sample cohort (array index 1 = first sample)
-  sbatch --array=1-10 --cpus-per-task=15 --mem=48G \
-      05_workflow/run_pipeline.sh \
+  sbatch --array=1-10 05_workflow/run_pipeline.sh \
       --config config/pipeline.conf \
-      --metadata metadata/samples.tsv \
-      --steps fastp,fastqc,star,picard,rnaseqc,rseqc,rsem \
+      --steps fastp,fastqc,star,rseqc,picard,rnaseqc,rsem \
       --fastqc-mode both
 
-  # Cohort-level featureCounts
-  sbatch --cpus-per-task=30 --mem=32G \
-      05_workflow/run_pipeline.sh \
-      --config config/pipeline.conf \
-      --metadata metadata/samples.tsv \
-      --steps featurecounts \
-      --fc-stranded 2
-
-  # MultiQC report across all results
+  # Cohort-level featureCounts and RSEM matrices
   sbatch 05_workflow/run_pipeline.sh \
       --config config/pipeline.conf \
-      --metadata metadata/samples.tsv \
-      --steps multiqc \
-      --multiqc-input /path/to/Cohort01/results \
-      --multiqc-outdir /path/to/Cohort01/results/MultiQC
+      --steps featurecounts,merge_rsem
+
+  # MultiQC report across all results (run last)
+  sbatch 05_workflow/run_pipeline.sh \
+      --config config/pipeline.conf \
+      --steps multiqc
 USAGE
 }
 
@@ -85,9 +83,6 @@ FASTQC_MODE=""
 FC_STRANDED=""
 MULTIQC_INPUT=""
 MULTIQC_OUTDIR=""
-MERGE_INPUT=""
-MERGE_OUTDIR=""
-MERGE_SCRIPT=""
 TASK_ID=""
 
 ## Parse command-line arguments
@@ -96,7 +91,7 @@ while (($# > 0)); do
     case "$1" in
 
         # Check for recognized command-line arguments
-        --config|--metadata|--steps|--fastqc-mode|--fc-stranded|--multiqc-input|--multiqc-outdir|--merge-input|--merge-outdir|--merge-script|--task-id)
+        --config|--metadata|--steps|--fastqc-mode|--fc-stranded|--multiqc-input|--multiqc-outdir|--task-id)
 
             # Make sure each argument has a value
             if (($# < 2)) || [[ -z "${2:-}" || "$2" == --* ]]; then
@@ -113,9 +108,6 @@ while (($# > 0)); do
                 --fc-stranded)    FC_STRANDED="$2" ;;
                 --multiqc-input)  MULTIQC_INPUT="$2" ;;
                 --multiqc-outdir) MULTIQC_OUTDIR="$2" ;;
-                --merge-input)    MERGE_INPUT="$2" ;;
-                --merge-outdir)   MERGE_OUTDIR="$2" ;;
-                --merge-script)   MERGE_SCRIPT="$2" ;;
                 --task-id)        TASK_ID="$2" ;;
             esac
 
@@ -188,6 +180,15 @@ normalize_strandedness() {
     esac
 }
 
+# Translate normalized strandedness into the featureCounts -s value
+featurecounts_strand() {
+    case "$1" in
+        first)        echo 2 ;;
+        second)       echo 1 ;;
+        non_stranded) echo 0 ;;
+    esac
+}
+
 # Convert a metadata path to an absolute path (relative paths start at PROJECT_DIR)
 resolve_path() {
     local path="$1"
@@ -202,15 +203,14 @@ resolve_path() {
 validate_arguments() {
 
     # Make sure the required arguments are provided
-    if [[ -z "$CONFIG_FILE" || -z "$METADATA_FILE" || -z "$STEPS_ARG" ]]; then
-        echo "ERROR: --config, --metadata, and --steps are required." >&2
+    if [[ -z "$CONFIG_FILE" || -z "$STEPS_ARG" ]]; then
+        echo "ERROR: --config and --steps are required." >&2
         usage >&2
         exit 1
     fi
 
-    # Check that the configuration and metadata files exist and are not empty
+    # Check that the configuration file exists and is not empty
     [[ -s "$CONFIG_FILE" ]] || die "Configuration file missing or empty: $CONFIG_FILE"
-    [[ -s "$METADATA_FILE" ]] || die "Metadata file missing or empty: $METADATA_FILE"
 
     # Make sure the task ID override is a positive integer
     if [[ -n "$TASK_ID" && ! "$TASK_ID" =~ ^[1-9][0-9]*$ ]]; then
@@ -307,30 +307,26 @@ validate_step_options() {
         esac
     fi
 
-    # featureCounts needs the library strandedness for the whole cohort
-    if step_requested featurecounts; then
-        [[ -n "$FC_STRANDED" ]] || die "featurecounts requires --fc-stranded (0, 1, or 2)."
+    # featureCounts strandedness defaults to the metadata (translated later);
+    # an explicit --fc-stranded must be 0, 1, 2, or one value per sample
+    if step_requested featurecounts && [[ -n "$FC_STRANDED" ]]; then
         if [[ ! "$FC_STRANDED" =~ ^[012](,[012])*$ ]]; then
             die "--fc-stranded must be 0, 1, 2, or a comma-separated list with one value per sample."
         fi
     fi
 
-    # MultiQC needs input and output directories
+    # MultiQC searches RESULTS_DIR and writes to MULTIQC_DIR unless overridden
     if step_requested multiqc; then
-        [[ -n "$MULTIQC_INPUT" && -n "$MULTIQC_OUTDIR" ]] || die "multiqc requires --multiqc-input and --multiqc-outdir."
+        MULTIQC_INPUT="${MULTIQC_INPUT:-${RESULTS_DIR:-}}"
+        MULTIQC_OUTDIR="${MULTIQC_OUTDIR:-${MULTIQC_DIR:-}}"
+        [[ -n "$MULTIQC_INPUT" && -n "$MULTIQC_OUTDIR" ]] || die "multiqc needs --multiqc-input and --multiqc-outdir, or RESULTS_DIR and MULTIQC_DIR in: $CONFIG_FILE"
         [[ -d "$MULTIQC_INPUT" ]] || die "MultiQC input directory not found: $MULTIQC_INPUT"
-    fi
-
-    # RSEM merging needs input and output directories and the merging R script
-    if step_requested merge_rsem; then
-        [[ -n "$MERGE_INPUT" && -n "$MERGE_OUTDIR" && -n "$MERGE_SCRIPT" ]] || die "merge_rsem requires --merge-input, --merge-outdir, and --merge-script."
     fi
 
     # Warn about step options that will not be used in this run
     [[ -n "$FASTQC_MODE" ]] && ! step_requested fastqc && echo "WARNING: --fastqc-mode ignored (fastqc not in --steps)." >&2
     [[ -n "$FC_STRANDED" ]] && ! step_requested featurecounts && echo "WARNING: --fc-stranded ignored (featurecounts not in --steps)." >&2
     [[ -n "$MULTIQC_INPUT$MULTIQC_OUTDIR" ]] && ! step_requested multiqc && echo "WARNING: MultiQC options ignored (multiqc not in --steps)." >&2
-    [[ -n "$MERGE_INPUT$MERGE_OUTDIR$MERGE_SCRIPT" ]] && ! step_requested merge_rsem && echo "WARNING: merge_rsem options ignored (merge_rsem not in --steps)." >&2
 
     return 0
 }
@@ -341,6 +337,14 @@ load_metadata() {
     local -a columns fields
     local id_col=-1 strand_col=-1 r1_col=-1 r2_col=-1
     local -A seen_samples=()
+
+    # Use the metadata table from the configuration file unless --metadata was given
+    METADATA_FILE="${METADATA_FILE:-${METADATA:-}}"
+    [[ -n "$METADATA_FILE" ]] || die "No metadata table: pass --metadata or set METADATA in: $CONFIG_FILE"
+    if [[ "$METADATA_FILE" == /path/to/* ]]; then
+        die "METADATA still holds the placeholder path '$METADATA_FILE'. Set PROJECT_DIR/METADATA in $CONFIG_FILE or pass --metadata."
+    fi
+    [[ -s "$METADATA_FILE" ]] || die "Metadata file missing or empty: $METADATA_FILE"
 
     # Arrays holding one entry per sample, in metadata order
     SAMPLE_IDS=()
@@ -501,9 +505,11 @@ validate_sample_inputs() {
         fi
     fi
 
-    # STAR needs the index, container, and reads
+    # STAR needs the index, container, and the fastp-processed reads
     if step_requested star; then
         require_config STAR_DIR STAR_INDEX GTEX_IMG STAR_THREADS FASTP_DIR
+        require_upstream "$TRIM_R1" fastp star
+        require_upstream "$TRIM_R2" fastp star
     fi
 
     # RSeQC needs the genome BAM and the BED12 annotation
@@ -537,11 +543,13 @@ validate_sample_inputs() {
         fi
     fi
 
-    # Pick the RNA-SeQC collapsed GTF that matches the library strandedness
+    # Pick the RNA-SeQC collapsed GTF that matches the library type: stranded
+    # libraries (first or second) use the gene model collapsed with --stranded,
+    # which only removes overlaps between genes on the same strand
     if step_requested rnaseqc; then
         case "$SAMPLE_STRAND" in
-            second) require_config RNASEQC_GTF_SECOND; RNASEQC_GTF="$RNASEQC_GTF_SECOND" ;;
-            *)      require_config RNASEQC_GTF_FIRST;  RNASEQC_GTF="$RNASEQC_GTF_FIRST" ;;
+            first|second) require_config RNASEQC_GTF_STRANDED;   RNASEQC_GTF="$RNASEQC_GTF_STRANDED" ;;
+            non_stranded) require_config RNASEQC_GTF_UNSTRANDED; RNASEQC_GTF="$RNASEQC_GTF_UNSTRANDED" ;;
         esac
     fi
 
@@ -587,24 +595,12 @@ run_fastqc() {
     bash "${PIPELINE_DIR}/01_preprocessing/fastqc.sh" "${fastqc_args[@]}"
 }
 
-## Run STAR alignment
+## Run STAR alignment on the fastp-processed reads
 run_star() {
-    local star_r1 star_r2
-
-    # Align fastp-processed reads when available, otherwise fall back to the raw reads
-    if [[ -s "$TRIM_R1" && -s "$TRIM_R2" ]]; then
-        star_r1="$TRIM_R1"
-        star_r2="$TRIM_R2"
-    else
-        echo "WARNING: fastp reads not found for $SAMPLE; aligning RAW reads: $RAW_R1 / $RAW_R2" >&2
-        star_r1="$RAW_R1"
-        star_r2="$RAW_R2"
-    fi
-
     bash "${PIPELINE_DIR}/02_alignment/star_align.sh" \
         --sample "$SAMPLE" \
-        --read1 "$star_r1" \
-        --read2 "$star_r2" \
+        --read1 "$TRIM_R1" \
+        --read2 "$TRIM_R2" \
         --index "$STAR_INDEX" \
         --image "$GTEX_IMG" \
         --outdir "$STAR_DIR" \
@@ -672,6 +668,21 @@ validate_cohort_inputs() {
     # featureCounts needs the GTF, output directory, and STAR BAMs for every sample
     if step_requested featurecounts; then
         require_config GTF FEATURECOUNTS_DIR FEATURECOUNTS_THREADS STAR_DIR
+        set_featurecounts_strandedness
+    fi
+
+    # RSEM merging reads RSEM_DIR and writes to RSEM_MERGED_DIR, and every
+    # metadata sample needs RSEM results before the matrices are merged
+    if step_requested merge_rsem; then
+        require_config RSEM_DIR RSEM_MERGED_DIR
+        local id missing=()
+        for id in "${SAMPLE_IDS[@]}"; do
+            [[ -s "${RSEM_DIR%/}/${id}/rsem_out/${id}.rsem.genes.results" && \
+               -s "${RSEM_DIR%/}/${id}/rsem_out/${id}.rsem.isoforms.results" ]] || missing+=("$id")
+        done
+        if ((${#missing[@]} > 0)); then
+            die "RSEM results missing in $RSEM_DIR for: ${missing[*]} (run the rsem step for these samples first)."
+        fi
     fi
 
     # MultiQC uses the YAML configuration from the config file when it is set
@@ -680,6 +691,50 @@ validate_cohort_inputs() {
     fi
 
     return 0
+}
+
+## Set the featureCounts strandedness from the metadata unless --fc-stranded was given
+set_featurecounts_strandedness() {
+    local i strand value derived="" all_same=true
+    local -a values=()
+
+    # Translate each sample's strandedness (empty if any sample is unrecognized)
+    for i in "${!SAMPLE_IDS[@]}"; do
+        if strand=$(normalize_strandedness "${SAMPLE_STRANDS[$i]}"); then
+            values+=("$(featurecounts_strand "$strand")")
+        else
+            values=()
+            break
+        fi
+    done
+
+    # Use one value when every sample matches, otherwise one value per sample
+    if ((${#values[@]} > 0)); then
+        for value in "${values[@]}"; do
+            [[ "$value" == "${values[0]}" ]] || all_same=false
+        done
+        if [[ "$all_same" == true ]]; then
+            derived="${values[0]}"
+        else
+            derived=$(IFS=','; echo "${values[*]}")
+        fi
+    fi
+
+    if [[ -z "$FC_STRANDED" ]]; then
+        [[ -n "$derived" ]] || die "featurecounts needs a recognized strandedness (first, second, or non_stranded) for every sample in $METADATA_FILE, or --fc-stranded."
+        FC_STRANDED="$derived"
+        echo "featureCounts strandedness from metadata: -s $FC_STRANDED"
+    else
+        # An explicit value must give one entry per sample when it is a list
+        if [[ "$FC_STRANDED" == *,* ]]; then
+            local -a given
+            IFS=',' read -r -a given <<< "$FC_STRANDED"
+            ((${#given[@]} == ${#SAMPLE_IDS[@]})) || die "--fc-stranded lists ${#given[@]} values but the metadata has ${#SAMPLE_IDS[@]} samples."
+        fi
+        if [[ -n "$derived" && "$FC_STRANDED" != "$derived" ]]; then
+            echo "WARNING: --fc-stranded $FC_STRANDED differs from the metadata strandedness (-s $derived)." >&2
+        fi
+    fi
 }
 
 ## Run featureCounts across all samples
@@ -707,11 +762,11 @@ run_featurecounts() {
 }
 
 ## Merge per-sample RSEM results into cohort matrices
+# merge_rsem.sh runs the merge_rsem.R next to it by default
 run_merge_rsem() {
-    bash "${PIPELINE_DIR}/04_quantification/merge_rsem.R" \
-        --input-dir "$MERGE_INPUT" \
-        --outdir "$MERGE_OUTDIR" \
-        --script "$MERGE_SCRIPT"
+    bash "${PIPELINE_DIR}/04_quantification/merge_rsem.sh" \
+        --input-dir "$RSEM_DIR" \
+        --outdir "$RSEM_MERGED_DIR"
 }
 
 ## Run MultiQC report aggregation

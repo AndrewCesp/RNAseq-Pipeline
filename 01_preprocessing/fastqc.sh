@@ -5,8 +5,9 @@ set -euo pipefail
 # Paired-end RNA-seq quality control using FastQC
 #
 # Inputs:  Raw and/or fastp-processed paired-end FASTQ files (R1 and R2)
-# Outputs: FastQC HTML reports and compressed QC results for each read,
-#          organized into before/ and/or after/ directories
+# Outputs: FastQC HTML reports and compressed QC results for each read
+#          (*_fastqc.html/.zip), organized into before/ and/or after/
+#          directories (MultiQC reports the two stages separately)
 ################################################################################
 
 usage() {
@@ -157,6 +158,18 @@ run_fastqc() {
         --noextract \
         --outdir "$report_dir" \
         "$r1" "$r2"
+
+    # Check that a report and archive were generated for each read
+    # (FastQC names them after the input, e.g. Sample01_R1.fastq.gz -> Sample01_R1_fastqc.zip)
+    local fastq name
+    for fastq in "$r1" "$r2"; do
+        name=$(basename "$fastq")
+        name=${name%.gz}; name=${name%.bz2}; name=${name%.fastq}; name=${name%.fq}
+        if [[ ! -s "${report_dir}/${name}_fastqc.html" || ! -s "${report_dir}/${name}_fastqc.zip" ]]; then
+            echo "ERROR: FastQC outputs missing for $fastq in $report_dir" >&2
+            exit 1
+        fi
+    done
 
     # Display the completion time, analysis stage, and sample ID
     echo "[$(date '+%Y-%m-%d %H:%M:%S')] Completed FastQC ${stage}: ${SAMPLE}"

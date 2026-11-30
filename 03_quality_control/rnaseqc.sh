@@ -5,7 +5,8 @@ set -euo pipefail
 # RNA-seq quality control and gene quantification using RNA-SeQC 2 (GTEx V11)
 #
 # Inputs:  Duplicate-marked BAM, collapsed gene GTF, and GTEx V11 image
-# Outputs: Per-sample RNA-SeQC metrics and gene/exon count and TPM reports
+# Outputs: Per-sample RNA-SeQC metrics (.metrics.tsv) and gene/exon count and
+#          TPM reports (.gct.gz)
 ################################################################################
 
 usage() {
@@ -15,7 +16,8 @@ Usage: rnaseqc.sh --sample ID --bam FILE --gtf FILE --image FILE --outdir DIR --
 Required:
   --sample ID       Sample identifier
   --bam FILE        Duplicate-marked coordinate-sorted BAM from Picard
-  --gtf FILE        Collapsed gene annotation GTF
+  --gtf FILE        Collapsed gene annotation GTF (GTEx collapse_annotation.py;
+                    use the --stranded collapse for first/second libraries)
   --image FILE      GTEx V11 Apptainer image (.sif)
   --outdir DIR      Base output directory
   --stranded TYPE   Library type: first, second, or non_stranded
@@ -175,8 +177,10 @@ run_rnaseqc() {
         "${apptainer_cmd[@]}" "$image_abs" python3 /src/run_rnaseqc.py "${rnaseqc_args[@]}"
     )
 
-    # Check that the expected gene TPM, gene read, and exon read files were generated
+    # Check that the QC metrics (read by MultiQC) and the gene TPM, gene read,
+    # and exon read files were generated
     for path in \
+        "${sample_dir}/${SAMPLE}.metrics.tsv" \
         "${sample_dir}/${SAMPLE}.gene_tpm.gct.gz" \
         "${sample_dir}/${SAMPLE}.gene_reads.gct.gz" \
         "${sample_dir}/${SAMPLE}.exon_reads.gct.gz"; do
