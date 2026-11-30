@@ -1,4 +1,3 @@
-
 #!/usr/bin/env bash
 set -euo pipefail
 
@@ -50,7 +49,7 @@ while (($# > 0)); do
         --sample|--read1|--read2|--outdir|--threads)
 
             # Make sure each argument has a value
-            if (($# < 2)) || -z "${2:-}" || "$2" == --* ]]; then
+            if (($# < 2)) || [[ -z "${2:-}" || "$2" == --* ]]; then
                 echo "ERROR: $1 requires a value." >&2
                 exit 1
             fi
@@ -87,25 +86,25 @@ validate_inputs() {
         usage >&2
         exit 1
     fi
-    
+
     # Validate sample identifier
     if [[ ! "$SAMPLE" =~ ^[A-Za-z0-9][A-Za-z0-9._-]*$ ]]; then
         echo "ERROR: Invalid sample ID: $SAMPLE" >&2
         exit 1
     fi
-    
+
     # Validate thread count
     if [[ ! "$THREADS" =~ ^[1-9][0-9]*$ ]]; then
         echo "ERROR: --threads must be a positive integer." >&2
         exit 1
     fi
-    
+
     # Verify fastp is installed
     if ! command -v fastp >/dev/null 2>&1; then
         echo "ERROR: fastp not found in current environment." >&2
         exit 1
     fi
-    
+
     # Verify paired-end FASTQ inputs
     for fastq in "$READ1" "$READ2"; do
         if [[ ! -s "$fastq" ]]; then
@@ -113,7 +112,7 @@ validate_inputs() {
             exit 1
         fi
     done
-    
+
     # Ensure R1 and R2 are different files
     if [[ "$READ1" -ef "$READ2" ]]; then
         echo "ERROR: R1 and R2 cannot be the same file." >&2
@@ -125,16 +124,16 @@ run_fastp() {
     # Output directories
     local report_dir="${OUTDIR}/report"
     mkdir -p "$OUTDIR" "$report_dir"
-    
+
     # Processed FASTQ filenames
     local out_r1="${OUTDIR}/${SAMPLE}_R1.fastp.fastq.gz"
     local out_r2="${OUTDIR}/${SAMPLE}_R2.fastp.fastq.gz"
-    
+
     # Quality control reports
     local html_report="${report_dir}/${SAMPLE}_fastp.html"
     local json_report="${report_dir}/${SAMPLE}_fastp.json"
     echo "[$(date '+%Y-%m-%d %H:%M:%S')] Starting fastp: ${SAMPLE}"
-    
+
     fastp \
         --in1 "$READ1" \
         --in2 "$READ2" \

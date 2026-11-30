@@ -22,7 +22,7 @@ Optional:
   --config FILE      YAML configuration (default: ../config/multiqc_config.yaml)
   -h, --help         Display usage information
 
-Note: Existing MultiQC results are overwritten (--force), as in the original job.
+Note: Existing MultiQC results in --outdir are overwritten (--force).
 USAGE
 }
 
@@ -128,7 +128,7 @@ run_multiqc() {
 
     # Display the completion time
     echo "[$(date '+%Y-%m-%d %H:%M:%S')] Completed MultiQC"
-    
+
     # Display the output path for the HTML report
     echo "Report: $OUTDIR/$FILENAME"
 }

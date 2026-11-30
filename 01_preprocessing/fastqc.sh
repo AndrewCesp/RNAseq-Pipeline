@@ -49,7 +49,7 @@ while (($# > 0)); do
         --sample|--mode|--outdir|--raw-read1|--raw-read2|--trimmed-read1|--trimmed-read2|--threads)
 
             # Make sure each argument has a value
-            if (($# < 2)) || [[ -z "$2" || "$2" == --* ]]; then
+            if (($# < 2)) || [[ -z "${2:-}" || "$2" == --* ]]; then
                 echo "ERROR: $1 requires a value." >&2
                 exit 1
             fi
@@ -78,9 +78,7 @@ while (($# > 0)); do
     esac
 done
 
-###
-
-### Validate command-line arguments
+## Validate command-line arguments
 # Make sure all required arguments are provided
 if [[ -z "$SAMPLE" || -z "$MODE" || -z "$OUTDIR" ]]; then
     echo "ERROR: --sample, --mode and --outdir are required." >&2

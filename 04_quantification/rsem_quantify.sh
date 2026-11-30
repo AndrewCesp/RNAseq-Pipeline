@@ -11,7 +11,7 @@ set -euo pipefail
 ## Display usage information
 usage() {
     cat <<'USAGE'
-Usage: rsem.sh --sample ID --bam FILE --reference DIR --image FILE --outdir DIR [OPTIONS]
+Usage: rsem_quantify.sh --sample ID --bam FILE --reference DIR --image FILE --outdir DIR [OPTIONS]
 
 Required:
   --sample ID        Sample identifier
@@ -103,11 +103,13 @@ validate_inputs() {
         exit 1
     fi
 
-    # Check that Apptainer is available in the current environment
-    if ! command -v apptainer >/dev/null 2>&1; then
-        echo "ERROR: apptainer is not found in PATH." >&2
-        exit 1
-    fi
+    # Check that Apptainer and realpath are available in the current environment
+    for program in apptainer realpath; do
+        if ! command -v "$program" >/dev/null 2>&1; then
+            echo "ERROR: Required command not found: $program" >&2
+            exit 1
+        fi
+    done
 
     # Check that the BAM, container image, RSEM reference directory, and that the BAM file is not empty
     if [[ ! -s "$BAM" || ! -f "$IMG" || ! -d "$REFERENCE" ]]; then
@@ -191,7 +193,14 @@ run_rsem() {
         echo "ERROR: Expected RSEM quantification files are missing or empty in $results_dir" >&2
         exit 1
     fi
-  }
-  
+
+    # Display the completion time and sample ID
+    echo "[$(date '+%Y-%m-%d %H:%M:%S')] Completed RSEM: $SAMPLE"
+}
+
+## Execute RSEM pipeline
+# Validate all arguments and input files before starting quantification
 validate_inputs
+
+# Run RSEM quantification after successful validation
 run_rsem

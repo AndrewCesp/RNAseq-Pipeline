@@ -1,4 +1,3 @@
-
 #!/usr/bin/env bash
 set -euo pipefail
 
@@ -49,7 +48,7 @@ while (($# > 0)); do
         --sample|--read1|--read2|--index|--image|--outdir|--threads|--bind)
 
             # Make sure each argument has a value
-            if (($# < 2)) || -z "${2:-}" || "$2" == --* ]]; then
+            if (($# < 2)) || [[ -z "${2:-}" || "$2" == --* ]]; then
                 echo "ERROR: $1 requires a value." >&2
                 exit 1
             fi

@@ -161,7 +161,7 @@ collect_bams() {
         # Skip empty lines in the manifest
         [[ -z "$line" ]] && continue
 
-     # Check that sample ID and BAM path are separated by a tab
+        # Check that sample ID and BAM path are separated by a tab
         if [[ "$line" != *$'\t'* ]]; then
             echo "ERROR: Expected sample_id and bam_path separated by a tab: $line" >&2
             exit 1

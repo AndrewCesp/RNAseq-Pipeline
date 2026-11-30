@@ -42,7 +42,7 @@ while (($# > 0)); do
         --sample|--bam|--image|--outdir|--memory|--bind)
 
             # Make sure each argument has a value
-           if (($# < 2)) || -z "${2:-}" || "$2" == --* ]]; then
+            if (($# < 2)) || [[ -z "${2:-}" || "$2" == --* ]]; then
                 echo "ERROR: $1 requires a value." >&2
                 exit 1
             fi

@@ -44,7 +44,7 @@ while (($# > 0)); do
         --sample|--bam|--gtf|--image|--outdir|--stranded|--bind)
 
             # Make sure each argument has a value
-           if (($# < 2)) || -z "${2:-}" || "$2" == --* ]]; then
+            if (($# < 2)) || [[ -z "${2:-}" || "$2" == --* ]]; then
                 echo "ERROR: $1 requires a value." >&2
                 exit 1
             fi
@@ -143,12 +143,13 @@ run_rnaseqc() {
         fi
     done
 
-    # Set RNA-SeQC strandedness parameter based on the library preparation
-    local -a stranded_args=()
+    # Build the RNA-SeQC wrapper arguments (GTF, BAM, sample prefix, output directory)
+    local -a rnaseqc_args=("$gtf_abs" "$bam_abs" "$SAMPLE" --output_dir "$sample_dir")
+
+    # Add the strandedness parameter based on the library preparation (none for non_stranded)
     case "$STRANDED" in
-        first)       stranded_args=(--stranded rf) ;;
-        second)      stranded_args=(--stranded fr) ;;
-        non_stranded) stranded_args=() ;;
+        first)  rnaseqc_args+=(--stranded rf) ;;
+        second) rnaseqc_args+=(--stranded fr) ;;
     esac
 
     # Prevent overwriting existing RNA-SeQC gene TPM results
@@ -171,12 +172,7 @@ run_rnaseqc() {
     # Run RNA-SeQC using the GTEx container wrapper from the output directory
     (
         cd "$sample_dir"
-        "${apptainer_cmd[@]}" "$image_abs" python3 /src/run_rnaseqc.py \
-            "$gtf_abs" \
-            "$bam_abs" \
-            "$SAMPLE" \
-            --output_dir "$sample_dir" \
-            "${stranded_args[@]}"
+        "${apptainer_cmd[@]}" "$image_abs" python3 /src/run_rnaseqc.py "${rnaseqc_args[@]}"
     )
 
     # Check that the expected gene TPM, gene read, and exon read files were generated
@@ -199,9 +195,7 @@ run_rnaseqc() {
     echo "RNA-SeQC output directory: $sample_dir"
 }
 
-###
-
-### Execute RNA-SeQC pipeline
+## Execute RNA-SeQC pipeline
 # Validate all arguments and input files before starting analysis
 validate_inputs
 

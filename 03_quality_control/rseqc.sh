@@ -1,4 +1,3 @@
-
 #!/usr/bin/env bash
 set -euo pipefail
 
@@ -39,7 +38,7 @@ while (($# > 0)); do
         --sample|--bam|--bed|--outdir)
 
             # Make sure each argument has a value
-            if (($# < 2)) || -z "${2:-}" || "$2" == --* ]]; then
+            if (($# < 2)) || [[ -z "${2:-}" || "$2" == --* ]]; then
                 echo "ERROR: $1 requires a value." >&2
                 exit 1
             fi
@@ -130,4 +129,3 @@ validate_inputs
 
 # Run RSeQC strandedness analysis after successful validation
 run_rseqc
-
